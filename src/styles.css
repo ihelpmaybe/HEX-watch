@@ -2071,6 +2071,29 @@ a.chain-badge:hover {
   }
 }
 
+.site-donate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.55rem;
+  margin: 1rem 1rem 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--line, #333) 80%, transparent);
+  font-size: 0.75rem;
+  color: var(--mute, #888);
+}
+
+.site-donate-addr {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: var(--ink, #eee);
+}
+
+.site-donate-copy {
+  font-size: 0.7rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ledger-row,
   .cta,

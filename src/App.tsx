@@ -38,6 +38,7 @@ import {
   type ChartFamily,
 } from './pairTrades'
 import { EhexLogChart } from './EhexLogChart'
+import { DonateFoot } from './DonateFoot'
 import {
   fmtTshareHex,
   fmtTshareUsd,
@@ -2107,6 +2108,7 @@ export function App() {
           </section>
         )}
       </main>
+      <DonateFoot />
     </div>
   )
 }
