@@ -10,7 +10,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Prompt only — never silent auto-update (user chooses when to apply).
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['brand/HEXagon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'HEX Watch',
