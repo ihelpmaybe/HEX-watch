@@ -53,7 +53,7 @@ Open **Help** in the live UI (`#/help`) for:
 
 - Watchlist and labels stay in `localStorage`
 - Network calls send only the public addresses you choose to public RPC endpoints
-- No analytics SDK and no project backend in this MVP
+- No Google/Meta analytics SDK. Optional anonymous session visit count via the ihelpmaybe hub pixel (dedicated visits sheet only).
 
 ## License
 
