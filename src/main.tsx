@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { assetUrl } from './assetUrl'
 import { clearServiceWorkers } from './clearServiceWorkers'
+import { loadVisitPixel } from './visitPixel'
 import './styles.css'
 
 document.documentElement.style.setProperty(
@@ -11,6 +12,7 @@ document.documentElement.style.setProperty(
 )
 
 void clearServiceWorkers()
+loadVisitPixel('hex-watch')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
