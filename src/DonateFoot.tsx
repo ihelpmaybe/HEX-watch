@@ -42,6 +42,20 @@ export function DonateFoot() {
       <button type="button" className="site-donate-copy ghost" onClick={copy}>
         {copied ? 'Copied' : 'Copy'}
       </button>
+      <a
+        className="site-donate-surveys"
+        href="https://ihelpmaybe.github.io/surveys/"
+      >
+        Surveys
+      </a>
+      <a
+        className="site-donate-surveys"
+        href="https://x.com/StakeHEX5555"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        X
+      </a>
     </footer>
   )
 }
