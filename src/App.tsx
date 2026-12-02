@@ -56,10 +56,10 @@ import {
 import { usePullToRefresh } from './usePullToRefresh'
 import {
   buildMaturityCalendar,
-  downloadMaturityIcs,
   maturityMonthKey,
   type MaturityStake,
 } from './maturityCalendar'
+import { MaturityExportPanel } from './MaturityExportPanel'
 import './styles.css'
 
 type View = 'overview' | 'stakes' | 'addresses' | 'chart'
@@ -620,6 +620,7 @@ export function App() {
   const [filter, setFilter] = useState<'all' | StakeRow['status']>('all')
   const [addrFilter, setAddrFilter] = useState<'all' | string>('all')
   const [monthFilter, setMonthFilter] = useState<string | null>(null)
+  const [calExportOpen, setCalExportOpen] = useState(false)
   const [sortBy, setSortBy] = useState<SortKey>('soonest')
   const [hexDay, setHexDay] = useState(() => estimateHexDay())
   const [askUpdate, setAskUpdate] = useState(false)
@@ -1692,12 +1693,10 @@ export function App() {
                       type="button"
                       className="ghost maturity-ics"
                       disabled={stats.maturity.length === 0}
-                      title="Download end-day + grace reminders for your calendar"
-                      onClick={() =>
-                        downloadMaturityIcs(flatStakes.map(toMaturityStake))
-                      }
+                      title="Export for Apple, Google, Outlook, and other calendars"
+                      onClick={() => setCalExportOpen(true)}
                     >
-                      .ics
+                      Calendar
                     </button>
                   </div>
                   <p className="analyst-sub maturity-bleed">
@@ -2093,6 +2092,11 @@ export function App() {
           </section>
         )}
       </main>
+      <MaturityExportPanel
+        open={calExportOpen}
+        stakes={flatStakes.map(toMaturityStake)}
+        onClose={() => setCalExportOpen(false)}
+      />
       <DonateFoot />
     </div>
   )

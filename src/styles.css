@@ -1267,6 +1267,255 @@ select {
   margin: 0.28rem 0 0;
 }
 
+.cal-export-root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: stretch;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.cal-export-root.is-open {
+  display: flex;
+}
+
+.cal-export-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.72);
+  cursor: pointer;
+}
+
+.cal-export-panel {
+  position: relative;
+  z-index: 1;
+  width: min(52rem, 100%);
+  max-height: min(92vh, 56rem);
+  overflow: auto;
+  margin: auto;
+  padding: 1rem 1.1rem 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel-2);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.cal-export-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cal-export-head h2 {
+  margin: 0.1rem 0 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.cal-export-lede {
+  margin: 0.55rem 0 0.85rem;
+  color: var(--mute);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  max-width: 42rem;
+}
+
+.cal-export-platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.45rem;
+}
+
+.cal-export-platforms button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cal-export-platforms button strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.cal-export-platforms button span {
+  font-size: 0.7rem;
+  color: var(--mute);
+}
+
+.cal-export-platforms button.active {
+  border-color: rgba(255, 15, 111, 0.55);
+  background: rgba(255, 15, 111, 0.1);
+}
+
+.cal-export-steps {
+  margin: 0.75rem 0 0.35rem;
+  padding-left: 1.15rem;
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.cal-export-steps li + li {
+  margin-top: 0.28rem;
+}
+
+.cal-export-note {
+  margin: 0.35rem 0 0.85rem;
+  color: var(--mute);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.cal-export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.65rem;
+}
+
+.cal-export-fieldset {
+  margin: 0;
+  padding: 0.55rem 0.65rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.cal-export-fieldset legend {
+  padding: 0 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.cal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.cal-check input {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.cal-check em {
+  display: block;
+  font-style: normal;
+  color: var(--mute);
+  font-size: 0.7rem;
+}
+
+.cal-alarm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.15rem 0.5rem;
+}
+
+.cal-export-count {
+  margin: 0.85rem 0 0.55rem;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+.cal-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.cal-export-actions .primary {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  background: var(--grad);
+  color: #111;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cal-export-actions .primary:disabled,
+.cal-export-actions .ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cal-export-status {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  color: #34d399;
+}
+
+.cal-google-add {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.cal-google-add h3 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.cal-google-list {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.35rem;
+}
+
+.cal-google-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.76rem;
+  background: var(--panel);
+}
+
+.cal-google-links {
+  display: inline-flex;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.cal-google-links a {
+  color: #f0abfc;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cal-google-links a:hover {
+  text-decoration: underline;
+}
+
 .maturity-jump {
   display: flex;
   justify-content: space-between;
