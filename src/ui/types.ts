@@ -1,9 +1,9 @@
 import type { ChainKey } from '../hex'
 import type { StakeRow } from '../data'
 
-export type View = 'overview' | 'stakes' | 'addresses' | 'chart'
+export type View = 'overview' | 'stakes' | 'addresses' | 'chart' | 'help'
 
-export const VIEWS: View[] = ['overview', 'stakes', 'addresses', 'chart']
+export const VIEWS: View[] = ['overview', 'stakes', 'addresses', 'chart', 'help']
 
 export type SortKey = 'soonest' | 'size' | 'start' | 'end'
 
