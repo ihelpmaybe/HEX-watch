@@ -15,3 +15,8 @@ android/
 .vscode/
 coverage/
 *.log
+
+tsconfig.tsbuildinfo
+_split-app.mjs
+_wire-views.mjs
+
