@@ -1,0 +1,89 @@
+import { BrandLogo } from '../BrandLogo'
+import type { View } from './types'
+
+const NAV: { id: View; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'stakes', label: 'Mining' },
+  { id: 'chart', label: 'Chart' },
+  { id: 'addresses', label: 'Addresses' },
+  { id: 'help', label: 'Help' },
+]
+
+export function AppDrawer({
+  open,
+  view,
+  onClose,
+  onGo,
+}: {
+  open: boolean
+  view: View
+  onClose: () => void
+  onGo: (view: View) => void
+}) {
+  return (
+    <div className={`drawer-root${open ? ' is-open' : ''}`} aria-hidden={!open}>
+      <button
+        type="button"
+        className="drawer-scrim"
+        tabIndex={open ? 0 : -1}
+        aria-label="Close menu"
+        onClick={onClose}
+      />
+      <aside id="app-drawer" className="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="drawer-head">
+          <p className="drawer-brand">
+            <BrandLogo className="brand-logo" />
+            <span className="brand-title">HEX Watch</span>
+          </p>
+          <button type="button" className="ghost drawer-close" onClick={onClose}>
+            Close
+          </button>
+        </div>
+
+        <nav className="drawer-nav" aria-label="Primary">
+          {NAV.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className={view === id ? 'active' : ''}
+              onClick={() => onGo(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <nav className="drawer-links" aria-label="HEX, PulseX, and Richard Heart">
+          <p className="eyebrow">Stake / swap</p>
+          <a href="https://go.hex.com/" target="_blank" rel="noreferrer">
+            go.HEX
+          </a>
+          <a href="https://hex.com/" target="_blank" rel="noreferrer">
+            HEX.COM
+          </a>
+          <a href="https://pulsex.com/" target="_blank" rel="noreferrer">
+            PulseX
+          </a>
+          <p className="eyebrow">Richard Heart</p>
+          <a href="https://x.com/RichardHeartWin" target="_blank" rel="noreferrer">
+            X · @RichardHeartWin
+          </a>
+          <a
+            href="https://www.youtube.com/channel/UCta3TYFhzfpPvOtKBDifYJA/videos"
+            target="_blank"
+            rel="noreferrer"
+          >
+            YouTube · Videos
+          </a>
+          <a
+            href="https://www.youtube.com/channel/UCta3TYFhzfpPvOtKBDifYJA/streams"
+            target="_blank"
+            rel="noreferrer"
+          >
+            YouTube · Live
+          </a>
+        </nav>
+      </aside>
+    </div>
+  )
+}
