@@ -1,0 +1,192 @@
+import { getCostBasis, type CostBasisMap } from '../costBasis'
+import type { StakeRow } from '../data'
+import { assetUrl } from '../assetUrl'
+import { EthChainIcon } from '../BrandLogo'
+import type { MaturityBucket } from '../maturityCalendar'
+import type { FlatStake, SortKey } from './types'
+import { StakeCard } from './StakeCard'
+
+type Filter = 'all' | StakeRow['status']
+
+type Props = {
+  chain: 'all' | 'ethereum' | 'pulsechain'
+  filter: Filter
+  addrFilter: 'all' | string
+  sortBy: SortKey
+  monthFilter: string | null
+  chainLabel: string
+  flatStakes: FlatStake[]
+  filteredStakes: FlatStake[]
+  addressOptions: { address: string; label: string }[]
+  maturity: MaturityBucket[]
+  costBasis: CostBasisMap
+  historyLoading: boolean
+  historyReady: boolean
+  historyProgress: string | null
+  historyError: string | null
+  watchlistEmpty: boolean
+  onSetChain: (id: 'all' | 'ethereum' | 'pulsechain') => void
+  onSetFilter: (id: Filter) => void
+  onSetAddrFilter: (v: 'all' | string) => void
+  onSetSortBy: (v: SortKey) => void
+  onClearMonthFilter: () => void
+  onLoadHistory: (force: boolean) => void
+  onSetStakeCost: (chain: FlatStake['chain'], stakeId: number, usd: number | null) => void
+}
+
+export function MiningView({
+  chain,
+  filter,
+  addrFilter,
+  sortBy,
+  monthFilter,
+  chainLabel,
+  flatStakes,
+  filteredStakes,
+  addressOptions,
+  maturity,
+  costBasis,
+  historyLoading,
+  historyReady,
+  historyProgress,
+  historyError,
+  watchlistEmpty,
+  onSetChain,
+  onSetFilter,
+  onSetAddrFilter,
+  onSetSortBy,
+  onClearMonthFilter,
+  onLoadHistory,
+  onSetStakeCost,
+}: Props) {
+  return (
+    <section className="view mining-view">
+      <div className="tab-bar" role="tablist" aria-label="Network">
+        {(
+          [
+            ['all', 'All'],
+            ['ethereum', 'ETH'],
+            ['pulsechain', 'PLS'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={chain === id}
+            className={chain === id ? 'active' : ''}
+            onClick={() => onSetChain(id)}
+          >
+            {id === 'ethereum' ? <EthChainIcon className="chain-icon eth" /> : null}
+            {id === 'pulsechain' ? (
+              <img className="chain-icon pls" src={assetUrl('brand/pls.png')} alt="" />
+            ) : null}
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="tab-bar tab-bar-status" role="tablist" aria-label="Status">
+        {(['all', 'active', 'mature', 'late', 'ended'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={filter === id}
+            className={filter === id ? 'active' : ''}
+            onClick={() => onSetFilter(id)}
+          >
+            {id === 'all' ? 'All' : id}
+          </button>
+        ))}
+      </div>
+      <div className="ledger-tools">
+        <label>
+          Wallet
+          <select
+            value={addrFilter}
+            onChange={(e) => onSetAddrFilter(e.target.value as 'all' | string)}
+          >
+            <option value="all">All wallets</option>
+            {addressOptions.map((opt) => (
+              <option key={opt.address} value={opt.address.toLowerCase()}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Sort
+          <select value={sortBy} onChange={(e) => onSetSortBy(e.target.value as SortKey)}>
+            <option value="soonest">Soonest</option>
+            <option value="size">Size</option>
+            <option value="start">Start</option>
+            <option value="end">End</option>
+          </select>
+        </label>
+      </div>
+
+      {monthFilter ? (
+        <div className="filter-chip-row" role="status">
+          <span>Maturity {maturity.find((b) => b.key === monthFilter)?.label ?? monthFilter}</span>
+          <button type="button" className="text-link" onClick={onClearMonthFilter}>
+            Clear
+          </button>
+        </div>
+      ) : null}
+
+      {filter === 'ended' ? (
+        <div className="history-bar" role="status">
+          <p>
+            {historyLoading
+              ? (historyProgress ?? 'Fetching ended stakes…')
+              : historyReady
+                ? `${filteredStakes.length} ended stake${
+                    filteredStakes.length === 1 ? '' : 's'
+                  } (from explorer logs + live)`
+                : 'Ended stakes load from explorer StakeEnd logs (not stakeLists).'}
+          </p>
+          <div className="history-bar-actions">
+            <button
+              type="button"
+              className="ghost"
+              disabled={historyLoading || watchlistEmpty}
+              onClick={() => onLoadHistory(true)}
+            >
+              {historyLoading ? 'Loading…' : historyReady ? 'Refresh history' : 'Load history'}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {historyError && filter === 'ended' ? (
+        <p className="banner error" role="alert">
+          {historyError}
+        </p>
+      ) : null}
+
+      {filteredStakes.length === 0 ? (
+        <p className="empty-inline">
+          {historyLoading
+            ? 'Loading ended stakes…'
+            : filter === 'ended' && !historyReady
+              ? 'Load history to fetch StakeEnd logs for watched addresses.'
+              : flatStakes.length === 0
+                ? `No stakes on ${chainLabel}.`
+                : 'No stakes match these filters.'}
+        </p>
+      ) : (
+        <div className="stake-stack">
+          {filteredStakes.map((row, i) => (
+            <StakeCard
+              key={row.key}
+              row={row}
+              i={i}
+              costUsd={getCostBasis(costBasis, row.chain, row.stake.stakeId)}
+              onSetCost={(usd) => onSetStakeCost(row.chain, row.stake.stakeId, usd)}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
