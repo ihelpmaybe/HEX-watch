@@ -27,7 +27,7 @@ import {
 import { formatGasCompare, loadGasBoard, loadGasHistory, type GasBoard } from './gasBoard'
 import { loadQuotesBoth, money } from './quotes'
 import { CHAINS, type ChainKey } from './hex'
-import { deriveStatus, estimateHexDay, formatDayDate, hexDayToDate, servedDays } from './hexMath'
+import { deriveStatus, estimateHexDay, formatDayDate, servedDays } from './hexMath'
 import {
   CHART_FAMILY_ROWS,
   DEFAULT_HEX_CHART_ID,
@@ -54,6 +54,12 @@ import {
   type HistoryProgress,
 } from './stakeHistory'
 import { usePullToRefresh } from './usePullToRefresh'
+import {
+  buildMaturityCalendar,
+  downloadMaturityIcs,
+  maturityMonthKey,
+  type MaturityStake,
+} from './maturityCalendar'
 import './styles.css'
 
 type View = 'overview' | 'stakes' | 'addresses' | 'chart'
@@ -184,53 +190,16 @@ function formatTshareCount(n: number): string {
   return n.toLocaleString(undefined, { maximumFractionDigits: 4 })
 }
 
-interface MaturityBucket {
-  key: string
-  label: string
-  count: number
-  hex: number
-  sort: number
-}
-
-function maturityMonthKey(endDay: number): string {
-  const d = hexDayToDate(endDay)
-  const y = d.getUTCFullYear()
-  const m = d.getUTCMonth()
-  return `${y}-${String(m + 1).padStart(2, '0')}`
-}
-
-function maturityMonthLabel(endDay: number): string {
-  return hexDayToDate(endDay).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-}
-
-function maturityCalendar(rows: FlatStake[]): MaturityBucket[] {
-  const map = new Map<string, MaturityBucket>()
-  for (const row of rows) {
-    if (row.stake.status === 'ended') continue
-    const key = maturityMonthKey(row.endDay)
-    const existing = map.get(key)
-    const hex = Number(row.stake.currentHex) || 0
-    if (existing) {
-      existing.count += 1
-      existing.hex += hex
-    } else {
-      const d = hexDayToDate(row.endDay)
-      const y = d.getUTCFullYear()
-      const m = d.getUTCMonth()
-      map.set(key, {
-        key,
-        label: maturityMonthLabel(row.endDay),
-        count: 1,
-        hex,
-        sort: y * 12 + m,
-      })
-    }
+function toMaturityStake(row: FlatStake): MaturityStake {
+  return {
+    stakeId: row.stake.stakeId,
+    chain: row.chain,
+    label: row.label,
+    address: row.address,
+    endDay: row.endDay,
+    status: row.stake.status,
+    currentHex: row.stake.currentHex,
   }
-  return [...map.values()].sort((a, b) => a.sort - b.sort).slice(0, 8)
 }
 
 /** Hedron mintNative is a bit lighter than HEX stakeEnd (~140k). */
@@ -1094,7 +1063,7 @@ export function App() {
       markedYield: markedCount ? markedTotal : null,
       pnl: pnlCount ? pnlTotal : null,
       pnlCount,
-      maturity: maturityCalendar(flatStakes),
+      maturity: buildMaturityCalendar(flatStakes.map(toMaturityStake)),
     }
   }, [scopedSnapshots, flatStakes, liveDay, cacheSavedAt, chain, costBasis, tshareBoard])
 
@@ -1717,7 +1686,23 @@ export function App() {
                 </div>
 
                 <div className="analyst-block maturity-block">
-                  <h3>Maturity</h3>
+                  <div className="maturity-head">
+                    <h3>Maturity</h3>
+                    <button
+                      type="button"
+                      className="ghost maturity-ics"
+                      disabled={stats.maturity.length === 0}
+                      title="Download end-day + grace reminders for your calendar"
+                      onClick={() =>
+                        downloadMaturityIcs(flatStakes.map(toMaturityStake))
+                      }
+                    >
+                      .ics
+                    </button>
+                  </div>
+                  <p className="analyst-sub maturity-bleed">
+                    End day → 14d grace → late penalty. Don’t miss end day.
+                  </p>
                   {stats.maturity.length === 0 ? (
                     <p className="analyst-sub">No open stakes.</p>
                   ) : (
