@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 
-/** Emits version.json and injects __APP_BUILD__ for polite update checks. */
+/** Emits version.json and injects __APP_BUILD__. */
 export function appVersionPlugin(): Plugin {
   const build =
     (process.env.GITHUB_SHA && process.env.GITHUB_SHA.slice(0, 12)) ||

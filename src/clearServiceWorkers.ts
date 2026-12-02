@@ -1,4 +1,4 @@
-/** Drop any previously registered service workers / caches from the old PWA path. */
+/** Unregister leftover service workers and caches. */
 export async function clearServiceWorkers() {
   if (typeof window === 'undefined') return
   if (!('serviceWorker' in navigator)) return

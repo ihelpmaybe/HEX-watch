@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 const FOOTER_JS = "https://ihelpmaybe.github.io/footer.js";
 
-/** Shared hub footer: tip · Hub · Surveys · X */
+/** Shared hub footer links. */
 export function DonateFoot() {
   useEffect(() => {
     const w = window as Window & { ihmbFooter?: { refresh?: () => void } };

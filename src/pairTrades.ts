@@ -268,7 +268,6 @@ export function chartEmbedUrl(
   interval: ChartIntervalId = DEFAULT_CHART_INTERVAL,
 ): string {
   if (chart.source === 'hexchart') {
-    // Historical eHEX chart — site is its own UI; open dark-friendly root.
     return chart.url ?? 'https://hexchart.com/'
   }
   const q = new URLSearchParams({
@@ -278,14 +277,12 @@ export function chartEmbedUrl(
     trades: '1',
     info: '0',
     chartTimeframesToolbar: '1',
-    // Don't restore prior light/linear prefs from this browser
     loadChartSettings: '0',
     interval,
   })
   return `${chartPageUrl(chart)}?${q.toString()}`
 }
 
-/** @deprecated */
 export const PHEX_PAIR_ADDRESS = HEX_CHARTS[0].pair!
 export const PHEX_DEX_URL = chartPageUrl(HEX_CHARTS[0])
 export const PHEX_EMBED_URL = chartEmbedUrl(HEX_CHARTS[0])

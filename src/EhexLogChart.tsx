@@ -1,7 +1,6 @@
-/** eHEX chart: TradingView HUD (top + left drawing tools), dark + log + 4 dp. */
+/** eHEX TradingView embed: dark theme, log scale, 4 decimal places. */
 export function EhexLogChart() {
   const base = import.meta.env.BASE_URL || '/'
-  // Bust cache so toolbar/log overrides pick up after edits.
   const src = `${base}ehex-tv.html?v=2`
 
   return (
