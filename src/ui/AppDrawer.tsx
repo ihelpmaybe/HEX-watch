@@ -1,3 +1,10 @@
+import { useState } from 'react'
+import {
+  fetchRemoteVersion,
+  isNewerBuild,
+  localAppBuild,
+  reloadForUpdate,
+} from '../appUpdate'
 import { BrandLogo } from '../BrandLogo'
 import type { View } from './types'
 
@@ -20,6 +27,30 @@ export function AppDrawer({
   onClose: () => void
   onGo: (view: View) => void
 }) {
+  const [updateNote, setUpdateNote] = useState<string | null>(null)
+  const [updateBusy, setUpdateBusy] = useState(false)
+  const [updateReady, setUpdateReady] = useState(false)
+
+  async function checkAppUpdate() {
+    setUpdateBusy(true)
+    setUpdateNote(null)
+    setUpdateReady(false)
+    try {
+      const remote = await fetchRemoteVersion()
+      const local = localAppBuild()
+      if (isNewerBuild(remote.build, local)) {
+        setUpdateReady(true)
+        setUpdateNote('Newer build ready. Reload to receive it?')
+      } else {
+        setUpdateNote(`You're on the latest (${local}).`)
+      }
+    } catch (error) {
+      setUpdateNote(error instanceof Error ? error.message : 'Check failed.')
+    } finally {
+      setUpdateBusy(false)
+    }
+  }
+
   return (
     <div className={`drawer-root${open ? ' is-open' : ''}`} aria-hidden={!open}>
       <button
@@ -51,6 +82,19 @@ export function AppDrawer({
               {label}
             </button>
           ))}
+        </nav>
+
+        <nav className="drawer-links" aria-label="App update">
+          <p className="eyebrow">App</p>
+          <button type="button" className="ghost" disabled={updateBusy} onClick={() => void checkAppUpdate()}>
+            {updateBusy ? 'Checking…' : 'Check for update'}
+          </button>
+          {updateNote ? <p className="drawer-update-note">{updateNote}</p> : null}
+          {updateReady ? (
+            <button type="button" className="ghost" onClick={reloadForUpdate}>
+              Reload update
+            </button>
+          ) : null}
         </nav>
 
         <nav className="drawer-links" aria-label="HEX, PulseX, and Richard Heart">
