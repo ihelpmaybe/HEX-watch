@@ -1244,6 +1244,29 @@ select {
   color: #f87171;
 }
 
+.maturity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.maturity-head h3 {
+  margin: 0;
+}
+
+.maturity-ics {
+  flex-shrink: 0;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.maturity-bleed {
+  margin: 0.28rem 0 0;
+}
+
 .maturity-jump {
   display: flex;
   justify-content: space-between;
