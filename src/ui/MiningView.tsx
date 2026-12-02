@@ -1,3 +1,5 @@
+import { useMemo, useState } from 'react'
+import { isActionStake } from '../actionLane'
 import { getCostBasis, type CostBasisMap } from '../costBasis'
 import type { StakeRow } from '../data'
 import { assetUrl } from '../assetUrl'
@@ -59,6 +61,16 @@ export function MiningView({
   onLoadHistory,
   onSetStakeCost,
 }: Props) {
+  const [actionOnly, setActionOnly] = useState(false)
+  const actionCount = useMemo(
+    () => flatStakes.filter(isActionStake).length,
+    [flatStakes],
+  )
+  const shown = useMemo(() => {
+    if (!actionOnly || filter !== 'all') return filteredStakes
+    return filteredStakes.filter(isActionStake)
+  }, [actionOnly, filter, filteredStakes])
+
   return (
     <section className="view mining-view">
       <div className="tab-bar" role="tablist" aria-label="Network">
@@ -91,13 +103,28 @@ export function MiningView({
             key={id}
             type="button"
             role="tab"
-            aria-selected={filter === id}
-            className={filter === id ? 'active' : ''}
-            onClick={() => onSetFilter(id)}
+            aria-selected={filter === id && !actionOnly}
+            className={filter === id && !actionOnly ? 'active' : ''}
+            onClick={() => {
+              setActionOnly(false)
+              onSetFilter(id)
+            }}
           >
             {id === 'all' ? 'All' : id}
           </button>
         ))}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={actionOnly}
+          className={actionOnly ? 'active' : ''}
+          onClick={() => {
+            setActionOnly(true)
+            onSetFilter('all')
+          }}
+        >
+          Needs action{actionCount ? ` (${actionCount})` : ''}
+        </button>
       </div>
       <div className="ledger-tools">
         <label>
@@ -124,6 +151,26 @@ export function MiningView({
           </select>
         </label>
       </div>
+      <p className="mining-tool-hint">
+        Cost basis: tap <strong>Set USD</strong> on a stake card for PnL.
+        {filter !== 'ended' && !historyReady ? (
+          <>
+            {' '}
+            Past ends:{' '}
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => {
+                setActionOnly(false)
+                onSetFilter('ended')
+              }}
+            >
+              Ended → Load history
+            </button>
+            .
+          </>
+        ) : null}
+      </p>
 
       {monthFilter ? (
         <div className="filter-chip-row" role="status">
@@ -164,19 +211,21 @@ export function MiningView({
         </p>
       ) : null}
 
-      {filteredStakes.length === 0 ? (
+      {shown.length === 0 ? (
         <p className="empty-inline">
           {historyLoading
             ? 'Loading ended stakes…'
             : filter === 'ended' && !historyReady
               ? 'Load history to fetch StakeEnd logs for watched addresses.'
-              : flatStakes.length === 0
-                ? `No stakes on ${chainLabel}.`
-                : 'No stakes match these filters.'}
+              : actionOnly && actionCount === 0
+                ? 'Nothing in late or grace right now.'
+                : flatStakes.length === 0
+                  ? `No stakes on ${chainLabel}.`
+                  : 'No stakes match these filters.'}
         </p>
       ) : (
         <div className="stake-stack">
-          {filteredStakes.map((row, i) => (
+          {shown.map((row, i) => (
             <StakeCard
               key={row.key}
               row={row}

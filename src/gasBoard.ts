@@ -1,7 +1,8 @@
 import { createPublicClient, formatEther, formatGwei, http } from 'viem'
 import { mainnet } from 'viem/chains'
-import { CHAINS, type ChainKey } from './hex'
+import { type ChainKey } from './hex'
 import { money, type QuoteSet } from './quotes'
+import { rpcUrlsFor } from './rpcPrefs'
 
 const HISTORY_KEY = 'hex-watch/gas-history/v1'
 const MAX_SAMPLES = 48
@@ -41,8 +42,7 @@ function viemChain(chain: ChainKey) {
 }
 
 async function gasPriceWei(chain: ChainKey): Promise<bigint | null> {
-  const config = CHAINS[chain]
-  for (const url of config.rpcUrls) {
+  for (const url of rpcUrlsFor(chain)) {
     try {
       const client = createPublicClient({
         chain: viemChain(chain),

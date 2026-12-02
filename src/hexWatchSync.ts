@@ -152,19 +152,27 @@ export async function loadAllSnapshots(args: {
       pulsechain: [],
     }
     const errors: string[] = []
-    for (const key of BOTH_CHAINS) {
-      for (const entry of entries) {
-        try {
-          freshByChain[key].push(
-            await loadSnapshot(key, entry.address, board, quotesByChain[key]),
-          )
-        } catch (error) {
-          errors.push(
-            `${CHAINS[key].label} ${entry.address.slice(0, 6)}…: ${shortSyncError(error)}`,
-          )
-        }
+    const jobs = BOTH_CHAINS.flatMap((key) =>
+      entries.map((entry) => ({ key, entry })),
+    )
+    const settled = await Promise.allSettled(
+      jobs.map(({ key, entry }) =>
+        loadSnapshot(key, entry.address, board, quotesByChain[key]).then((snap) => ({
+          key,
+          snap,
+        })),
+      ),
+    )
+    settled.forEach((result, i) => {
+      const { key, entry } = jobs[i]
+      if (result.status === 'fulfilled') {
+        freshByChain[result.value.key].push(result.value.snap)
+        return
       }
-    }
+      errors.push(
+        `${CHAINS[key].label} ${entry.address.slice(0, 6)}…: ${shortSyncError(result.reason)}`,
+      )
+    })
 
     if (freshByChain.ethereum.length === 0 && freshByChain.pulsechain.length === 0) {
       throw new Error(errors[0] ?? 'Refresh failed on both chains.')
@@ -190,7 +198,11 @@ export async function loadAllSnapshots(args: {
     setAskUpdate(false)
     setUpdateReason(null)
     if (errors.length) {
-      setLoadError(`Partial sync · ${errors.slice(0, 2).join(' · ')}`)
+      setLoadError(
+        `Partial sync · kept last good read where RPC failed · ${errors.slice(0, 2).join(' · ')}`,
+      )
+    } else {
+      setLoadError(null)
     }
   } catch (error) {
     setLoadError(error instanceof Error ? error.message : 'Refresh failed.')

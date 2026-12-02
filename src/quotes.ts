@@ -1,6 +1,7 @@
 import { createPublicClient, http, type Address, type PublicClient } from 'viem'
 import { mainnet } from 'viem/chains'
 import { CHAINS, type ChainKey } from './hex'
+import { rpcUrlsFor } from './rpcPrefs'
 
 export interface QuoteSet {
   hexUsd: number | null
@@ -115,7 +116,7 @@ function finite(n: number | null | undefined): number | null {
 async function clientFor(chain: ChainKey): Promise<PublicClient | null> {
   const config = CHAINS[chain]
   const viemChain = chain === 'ethereum' ? mainnet : pulsechain
-  for (const url of config.rpcUrls) {
+  for (const url of rpcUrlsFor(chain)) {
     try {
       const client = createPublicClient({
         chain: viemChain,

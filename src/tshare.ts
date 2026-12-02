@@ -3,6 +3,7 @@ import { mainnet } from 'viem/chains'
 import { CHAINS, HEX_ADDRESS, HEX_READ_ABI, type ChainKey } from './hex'
 import { decodeDailyPayout } from './hexMath'
 import { money } from './quotes'
+import { rpcUrlsFor } from './rpcPrefs'
 
 /** HEX: shares minted = hearts * 1e5 / shareRate. UI T-Share = 1e12 share units. */
 const TSHARE_UNITS = 1_000_000_000_000n // 1e12
@@ -28,7 +29,7 @@ const pulsechain = {
 async function clientFor(chain: ChainKey): Promise<PublicClient | null> {
   const config = CHAINS[chain]
   const viemChain = chain === 'ethereum' ? mainnet : pulsechain
-  for (const url of config.rpcUrls) {
+  for (const url of rpcUrlsFor(chain)) {
     try {
       const client = createPublicClient({
         chain: viemChain,

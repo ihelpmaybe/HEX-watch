@@ -12,7 +12,7 @@ const NAV: { id: View; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'stakes', label: 'Mining' },
   { id: 'chart', label: 'Chart' },
-  { id: 'addresses', label: 'Addresses' },
+  { id: 'addresses', label: 'Addresses · RPCs' },
   { id: 'help', label: 'Help' },
 ]
 
@@ -86,6 +86,9 @@ export function AppDrawer({
 
         <nav className="drawer-links" aria-label="App update">
           <p className="eyebrow">App</p>
+          <p className="drawer-version" title="Build id for this page">
+            Version {localAppBuild()}
+          </p>
           <button type="button" className="ghost" disabled={updateBusy} onClick={() => void checkAppUpdate()}>
             {updateBusy ? 'Checking…' : 'Check for update'}
           </button>
@@ -98,6 +101,13 @@ export function AppDrawer({
         </nav>
 
         <nav className="drawer-links" aria-label="HEX, PulseX, and Richard Heart">
+          <p className="eyebrow">HEX tools</p>
+          <a href="https://ihelpmaybe.github.io/pulse-hex-daily/" target="_blank" rel="noreferrer">
+            HEX Daily Stats
+          </a>
+          <a href="https://ihelpmaybe.github.io/HSI-watch/" target="_blank" rel="noreferrer">
+            HSI Watch
+          </a>
           <p className="eyebrow">Stake / swap</p>
           <a href="https://go.hex.com/" target="_blank" rel="noreferrer">
             go.HEX
