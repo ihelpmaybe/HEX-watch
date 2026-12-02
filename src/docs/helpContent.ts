@@ -26,6 +26,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       'HEX Watch is an unofficial, watch-only tracker for HEX stakes on Ethereum and PulseChain.',
       'You paste public addresses. The app reads stake data from public RPCs and keeps your watchlist on this device. It never asks for a seed phrase, never connects a wallet, and cannot sign or send transactions.',
       'This project is independent. It is not affiliated with HEX.COM, Hedron, or any private staker app.',
+      'Look and feel follow the public HEX.COM brand kit (fonts, gradient, hexagon). Marks are used under fair use for an unofficial companion — stake and official product live on hex.com / go.hex.com.',
     ],
   },
   {
@@ -33,10 +34,10 @@ export const HELP_SECTIONS: HelpSection[] = [
     title: 'What each screen does',
     paragraphs: ['Use the side menu (or drawer on small screens) to move between views.'],
     bullets: [
-      'Overview — bag snapshot: totals, soonest ends, demo banner if sample wallets are loaded, maturity calendar / .ics export.',
-      'Mining — per-stake cards (active and ended). Sort and filter; each card shows principal, shares, days, and chain.',
+      'Overview — Do/Wait/Hold for late & grace first, capital strip, end-day clock + gas, then optional quiet stakes. Maturity calendar lives under More bag detail.',
+      'Mining — per-stake cards (active and ended). Set USD on a card for cost basis / PnL. Ended → Load history pulls past StakeEnd logs.',
       'Chart — public HEX / related chart panes. Charts are market context, not trading advice.',
-      'Addresses — add, label, remove public wallets. Load or clear demo data. Export / import watchlist backup when offered.',
+      'Addresses · RPCs — add, label, remove public wallets; load/clear demos; export/import backup; paste custom HTTPS RPCs (yours tried first).',
       'Help — this guide.',
     ],
   },
@@ -44,7 +45,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'how',
     title: 'How a refresh works',
     paragraphs: [
-      'When you sync, the app calls public JSON-RPC endpoints for the chains you selected.',
+      'When you sync, the app calls JSON-RPC endpoints for the chains you selected — your custom RPCs first (Addresses · RPCs), then public backups.',
       'It reads the HEX stake lists for each watched address, plus related Hedron / HSI manager data when needed for labeled stakes.',
       'Results are cached on this device so reopening the page is fast. A full refresh re-reads chain state and may take a few seconds per address.',
     ],
@@ -98,7 +99,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     bullets: [
       'Can this steal my HEX? No. Watch-only. No connect, no approve, no sign.',
       'Where is my watchlist stored? In this browser’s localStorage on this device. Clearing site data clears it — use export if you need a backup.',
-      'Why did a sync fail? Public RPCs rate-limit or flake. Wait and refresh, or add a custom RPC if the UI offers one.',
+      'Why did a sync fail? Public RPCs rate-limit or flake. Wait and refresh, or add a custom HTTPS RPC under Addresses · RPCs.',
+      'Where is cost basis / PnL? Mining → Set USD on a stake card. Overview PnL stays blank until at least one cost is set.',
+      'Where are ended stakes? Mining → Ended → Load history (explorer StakeEnd logs).',
       'ETH vs PLS — which stakes show? Use the chain control. “Both” merges Ethereum and PulseChain reads for the same address.',
       'What is late-end / maturity bleed? HEX stake end day math can look “late” vs calendar midnight — the maturity panel documents the day the UI uses.',
       'Is the chart my portfolio? No. Charts are market panes; Mining / Overview are your watched stakes.',
@@ -113,6 +116,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     links: [
       { label: 'Live HEX Watch', href: 'https://ihelpmaybe.github.io/hex-watch/' },
       { label: 'Sibling · HSI Watch', href: 'https://ihelpmaybe.github.io/HSI-watch/' },
+      { label: 'HEX Daily Stats', href: 'https://ihelpmaybe.github.io/pulse-hex-daily/' },
       { label: 'Source on GitHub', href: 'https://github.com/ihelpmaybe/HEX-watch' },
       { label: 'HEX.COM', href: 'https://hex.com/' },
       { label: 'go.HEX', href: 'https://go.hex.com/' },

@@ -5,32 +5,11 @@ export type RemoteVersion = {
   at?: string
 }
 
-const DISMISS_KEY = 'hex-watch/app-update-ask/v1'
-
 export function localAppBuild(): string {
   try {
     return typeof __APP_BUILD__ === 'string' && __APP_BUILD__ ? __APP_BUILD__ : 'dev'
   } catch {
     return 'dev'
-  }
-}
-
-export function wasAskDismissedToday(): boolean {
-  try {
-    const raw = localStorage.getItem(DISMISS_KEY)
-    if (!raw) return false
-    const day = new Date().toISOString().slice(0, 10)
-    return raw === day
-  } catch {
-    return false
-  }
-}
-
-export function dismissAskForToday(): void {
-  try {
-    localStorage.setItem(DISMISS_KEY, new Date().toISOString().slice(0, 10))
-  } catch {
-    /* ignore */
   }
 }
 

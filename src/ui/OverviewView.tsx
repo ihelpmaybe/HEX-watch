@@ -1,8 +1,16 @@
+import { useMemo, useState } from 'react'
 import { watchlistHasDemos, type AddressSnapshot, type WatchedAddress } from '../data'
 import { getCostBasis, type CostBasisMap } from '../costBasis'
 import { money } from '../quotes'
 import { fmtTshareHex, fmtTshareUsd, type TshareSnap } from '../tshare'
 import type { MaturityBucket } from '../maturityCalendar'
+import {
+  actionStakes,
+  actionTone,
+  hdrnWorthNudge,
+  isQuietStake,
+  soonestOpen,
+} from '../actionLane'
 import type { FlatStake } from './types'
 import { formatHdrn, formatHex, formatSignedUsd, formatTshareCount } from './format'
 import { StakeCard } from './StakeCard'
@@ -56,6 +64,15 @@ type Props = {
   onSetStakeCost: (chain: FlatStake['chain'], stakeId: number, usd: number | null) => void
 }
 
+function urgencyLine(row: FlatStake): string {
+  if (row.stake.status === 'late') return `Late · ${row.daysLeft ?? '?'}d past grace`
+  if (row.stake.status === 'mature') return `Grace · ${row.daysLeft ?? '?'}d left`
+  if (row.stake.status === 'active' || row.stake.status === 'scheduled') {
+    return `Ends in ${row.daysLeft ?? '?'}d`
+  }
+  return row.stake.status
+}
+
 export function OverviewView({
   watchlist,
   scopedSnapshots,
@@ -75,6 +92,27 @@ export function OverviewView({
   onOpenMaturityMonth,
   onSetStakeCost,
 }: Props) {
+  const [showQuiet, setShowQuiet] = useState(false)
+
+  const urgent = useMemo(() => actionStakes(flatStakes), [flatStakes])
+  const clock = useMemo(() => soonestOpen(flatStakes, 5), [flatStakes])
+  const quietCount = useMemo(
+    () => flatStakes.filter(isQuietStake).length,
+    [flatStakes],
+  )
+  const move = useMemo(
+    () =>
+      actionTone({
+        late: stats.late,
+        mature: stats.mature,
+        nearest: stats.nearest,
+      }),
+    [stats.late, stats.mature, stats.nearest],
+  )
+  const hdrnTotal = chain === 'all' ? stats.hdrnPls + stats.hdrnEth : stats.hdrn
+  const showHdrnNudge = hdrnWorthNudge(hdrnTotal)
+  const faceStakes = showQuiet ? flatStakes.slice(0, 8) : urgent.slice(0, 8)
+
   return (
     <section className="view overview-view">
       {watchlistHasDemos(watchlist) ? (
@@ -97,17 +135,42 @@ export function OverviewView({
 
       {scopedSnapshots.length > 0 ? (
         <>
-          <div className="metric-row" aria-label="Snapshot">
-            <div>
-              <span>Liquid HEX</span>
-              <strong>{formatHex(String(stats.liquid))}</strong>
+          <article className={`action-move tone-${move.tone}`} aria-label="What to do">
+            <div className="action-move-top">
+              <span className={`move-pill ${move.tone}`}>
+                {move.tone === 'go' ? 'Do' : move.tone === 'wait' ? 'Wait' : 'Hold'}
+              </span>
+              <span className="meta">
+                {stats.late} late · {stats.mature} grace · {stats.active} active
+              </span>
             </div>
-            <div>
-              <span>Staked principal</span>
-              <strong>{formatHex(String(stats.principal))}</strong>
+            <h2 className="action-move-title">{move.title}</h2>
+            <p className="action-move-reason">{move.reason}</p>
+            <div className="action-move-cta">
+              {(stats.late > 0 || stats.mature > 0) && (
+                <button type="button" className="cta" onClick={onGoStakes}>
+                  Open Mining
+                </button>
+              )}
+              <button type="button" className="ghost" onClick={onOpenCalendar}>
+                Calendar
+              </button>
             </div>
-            <div>
-              <span>HDRN mintable</span>
+          </article>
+
+          <p className="capital-strip" aria-label="Capital picture">
+            <span>
+              Principal <strong>{formatHex(String(stats.principal))}</strong>
+            </span>
+            <span>
+              T-Shares{' '}
+              <strong>
+                {formatTshareCount(stats.tshares)}
+                {stats.tshareOwnedUsd != null ? ` · ${fmtTshareUsd(stats.tshareOwnedUsd)}` : ''}
+              </strong>
+            </span>
+            <span>
+              Mintable HDRN{' '}
               <strong>
                 {chain === 'all' ? (
                   <>
@@ -118,138 +181,42 @@ export function OverviewView({
                   formatHdrn(String(stats.hdrn))
                 )}
               </strong>
-            </div>
-            <div>
-              <span>Active / mature / late</span>
+            </span>
+            <span title={stats.pnl == null ? 'Set cost basis on a Mining stake card' : undefined}>
+              PnL{' '}
               <strong>
-                {stats.active}
-                <em>
-                  {' '}
-                  / {stats.mature} / {stats.late}
-                </em>
+                {stats.pnl != null
+                  ? formatSignedUsd(stats.pnl)
+                  : '— · Set USD on Mining'}
               </strong>
-            </div>
-            <div>
-              <span>Needs action</span>
-              <strong>
-                {stats.nearest
-                  ? stats.nearest.stake.status === 'late'
-                    ? `late ${stats.nearest.daysLeft}d`
-                    : `grace ${stats.nearest.daysLeft}d`
-                  : '—'}
-              </strong>
-            </div>
-            <div
-              title={`${gasCompare.premiumLabel}\nETH ${gasCompare.ethGwei} · PLS ${gasCompare.plsGwei} · ~140k gas`}
-            >
-              <span>Unstake gas</span>
-              <strong>
-                {gasCompare.ethUsd}
-                <em>
-                  {' '}
-                  / {gasCompare.plsUsd} · ETH {gasCompare.ratioLabel} PLS
-                </em>
-              </strong>
-            </div>
-          </div>
+            </span>
+            <span>
+              Liquid <strong>{formatHex(String(stats.liquid))}</strong>
+            </span>
+          </p>
 
-          <div className="analyst-strip" aria-label="Analyst snapshot">
-            <div className="analyst-block tshare-block">
-              <h3>T-Shares</h3>
-              <p className="analyst-lead">
-                <strong>{formatTshareCount(stats.tshares)}</strong>
-                <em>
-                  {' '}
-                  owned
-                  {stats.tshareOwnedUsd != null ? ` · ${fmtTshareUsd(stats.tshareOwnedUsd)}` : ''}
-                </em>
-              </p>
-              {chain === 'all' ? (
-                <ul className="tshare-chain-list">
-                  {(
-                    [
-                      ['pulsechain', 'PLS', stats.tsharePls],
-                      ['ethereum', 'ETH', stats.tshareEth],
-                    ] as const
-                  ).map(([key, label, snap]) => (
-                    <li key={key}>
-                      <span>{label}</span>
-                      <strong>
-                        {fmtTshareUsd(snap?.usdPerTshare ?? null)}
-                        <em>
-                          {' '}
-                          / T · day {fmtTshareHex(snap?.payoutHex ?? null)} HEX
-                        </em>
-                      </strong>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="analyst-sub">
-                  1 T-Share {fmtTshareUsd(stats.tshareActive?.usdPerTshare ?? null)}
-                  <em>
-                    {' '}
-                    · prior day {fmtTshareHex(stats.tshareActive?.payoutHex ?? null)} HEX
-                    {stats.tshareActive?.payoutUsd != null
-                      ? ` (${fmtTshareUsd(stats.tshareActive.payoutUsd)})`
-                      : ''}
-                  </em>
-                </p>
-              )}
-            </div>
-
-            <div className="analyst-block pnl-block">
-              <h3>Cost &amp; P&amp;L</h3>
-              <p className="analyst-lead">
-                <strong>{stats.pnl != null ? formatSignedUsd(stats.pnl) : '—'}</strong>
-                <em>
-                  {' '}
-                  vs cost
-                  {stats.costCount
-                    ? ` · ${stats.costCount} stake${stats.costCount === 1 ? '' : 's'}`
-                    : ' · set cost on a stake'}
-                </em>
-              </p>
-              <p className="analyst-sub">
-                Cost {stats.costTotal != null ? money(stats.costTotal) : '—'}
-                <em> · marked yield {formatSignedUsd(stats.markedYield)}</em>
-              </p>
-            </div>
-
-            <div className="analyst-block maturity-block">
+          <div className="overview-side-row">
+            <div className="endday-clock" aria-label="End-day clock">
               <div className="maturity-head">
-                <h3>Maturity</h3>
-                <button
-                  type="button"
-                  className="ghost maturity-ics"
-                  disabled={stats.maturity.length === 0}
-                  title="Export for Apple, Google, Outlook, and other calendars"
-                  onClick={onOpenCalendar}
-                >
-                  Calendar
-                </button>
+                <h3>End-day clock</h3>
+                <span className="meta">
+                  Gas ~{gasCompare.ethUsd} ETH / {gasCompare.plsUsd} PLS
+                </span>
               </div>
-              <p className="analyst-sub maturity-bleed">
-                End day → 14d grace → late penalty. Don’t miss end day.
-              </p>
-              {stats.maturity.length === 0 ? (
-                <p className="analyst-sub">No open stakes.</p>
+              {clock.length === 0 ? (
+                <p className="analyst-sub">No open active stakes on {chainLabel}.</p>
               ) : (
-                <ul className="maturity-list">
-                  {stats.maturity.map((bucket) => (
-                    <li key={bucket.key}>
-                      <button
-                        type="button"
-                        className="maturity-jump"
-                        onClick={() => onOpenMaturityMonth(bucket.key)}
-                      >
-                        <span>{bucket.label}</span>
+                <ul className="endday-list">
+                  {clock.map((row) => (
+                    <li key={row.key}>
+                      <button type="button" className="maturity-jump" onClick={onGoStakes}>
+                        <span>
+                          #{row.stake.stakeId} · {row.chain === 'ethereum' ? 'ETH' : 'PLS'} ·{' '}
+                          {urgencyLine(row)}
+                        </span>
                         <strong>
-                          {bucket.count}
-                          <em>
-                            {' '}
-                            · {formatHex(String(bucket.hex))} HEX
-                          </em>
+                          {formatHex(row.stake.currentHex)}
+                          <em> HEX</em>
                         </strong>
                       </button>
                     </li>
@@ -257,7 +224,145 @@ export function OverviewView({
                 </ul>
               )}
             </div>
+
+            <div className="overview-gas-block">
+              <h3>Unstake gas</h3>
+              <p className="analyst-lead">
+                <strong>
+                  {gasCompare.ethUsd}
+                  <em>
+                    {' '}
+                    / {gasCompare.plsUsd} · ETH {gasCompare.ratioLabel}× PLS
+                  </em>
+                </strong>
+              </p>
+              <p className="analyst-sub" title={gasCompare.premiumLabel}>
+                Prefer the cheaper chain when ending stakes.
+              </p>
+              {showHdrnNudge ? (
+                <p className="hdrn-nudge">
+                  Mintable HDRN is material on this bag.{' '}
+                  <a
+                    href="https://ihelpmaybe.github.io/HSI-watch/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open HSI Watch
+                  </a>{' '}
+                  for Hedron / auction context.
+                </p>
+              ) : null}
+            </div>
           </div>
+
+          <details className="overview-more">
+            <summary>More bag detail</summary>
+            <div className="analyst-strip" aria-label="Analyst snapshot">
+              <div className="analyst-block tshare-block">
+                <h3>T-Shares</h3>
+                <p className="analyst-lead">
+                  <strong>{formatTshareCount(stats.tshares)}</strong>
+                  <em>
+                    {' '}
+                    owned
+                    {stats.tshareOwnedUsd != null ? ` · ${fmtTshareUsd(stats.tshareOwnedUsd)}` : ''}
+                  </em>
+                </p>
+                {chain === 'all' ? (
+                  <ul className="tshare-chain-list">
+                    {(
+                      [
+                        ['pulsechain', 'PLS', stats.tsharePls],
+                        ['ethereum', 'ETH', stats.tshareEth],
+                      ] as const
+                    ).map(([key, label, snap]) => (
+                      <li key={key}>
+                        <span>{label}</span>
+                        <strong>
+                          {fmtTshareUsd(snap?.usdPerTshare ?? null)}
+                          <em>
+                            {' '}
+                            / T · day {fmtTshareHex(snap?.payoutHex ?? null)} HEX
+                          </em>
+                        </strong>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="analyst-sub">
+                    1 T-Share {fmtTshareUsd(stats.tshareActive?.usdPerTshare ?? null)}
+                    <em>
+                      {' '}
+                      · prior day {fmtTshareHex(stats.tshareActive?.payoutHex ?? null)} HEX
+                      {stats.tshareActive?.payoutUsd != null
+                        ? ` (${fmtTshareUsd(stats.tshareActive.payoutUsd)})`
+                        : ''}
+                    </em>
+                  </p>
+                )}
+              </div>
+
+              <div className="analyst-block pnl-block">
+                <h3>Cost &amp; P&amp;L</h3>
+                <p className="analyst-lead">
+                  <strong>{stats.pnl != null ? formatSignedUsd(stats.pnl) : '—'}</strong>
+                  <em>
+                    {' '}
+                    vs cost
+                    {stats.costCount
+                      ? ` · ${stats.costCount} stake${stats.costCount === 1 ? '' : 's'}`
+                      : ' · set cost on a stake'}
+                  </em>
+                </p>
+                <p className="analyst-sub">
+                  Cost {stats.costTotal != null ? money(stats.costTotal) : '—'}
+                  <em> · marked yield {formatSignedUsd(stats.markedYield)}</em>
+                </p>
+              </div>
+
+              <div className="analyst-block maturity-block">
+                <div className="maturity-head">
+                  <h3>Maturity months</h3>
+                  <button
+                    type="button"
+                    className="ghost maturity-ics"
+                    disabled={stats.maturity.length === 0}
+                    title="Export for Apple, Google, Outlook, and other calendars"
+                    onClick={onOpenCalendar}
+                  >
+                    Calendar
+                  </button>
+                </div>
+                <p className="analyst-sub maturity-bleed">
+                  End day → 14d grace → late penalty.
+                </p>
+                {stats.maturity.length === 0 ? (
+                  <p className="analyst-sub">No open stakes.</p>
+                ) : (
+                  <ul className="maturity-list">
+                    {stats.maturity.map((bucket) => (
+                      <li key={bucket.key}>
+                        <button
+                          type="button"
+                          className="maturity-jump"
+                          onClick={() => onOpenMaturityMonth(bucket.key)}
+                        >
+                          <span>{bucket.label}</span>
+                          <strong>
+                            {bucket.count}
+                            <em>
+                              {' '}
+                              · {formatHex(String(bucket.hex))} HEX
+                            </em>
+                          </strong>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </details>
         </>
       ) : null}
 
@@ -311,22 +416,40 @@ export function OverviewView({
       ) : (
         <>
           <div className="section-head">
-            <h2>Stakes</h2>
-            <button type="button" className="text-link" onClick={onGoStakes}>
-              Full ledger →
-            </button>
+            <h2>{showQuiet ? 'Stakes' : 'Needs action'}</h2>
+            <div className="section-head-actions">
+              {quietCount > 0 ? (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => setShowQuiet((v) => !v)}
+                >
+                  {showQuiet ? 'Hide quiet' : `Show quiet (${quietCount})`}
+                </button>
+              ) : null}
+              <button type="button" className="text-link" onClick={onGoStakes}>
+                Full ledger →
+              </button>
+            </div>
           </div>
-          <div className="stake-stack">
-            {flatStakes.slice(0, 6).map((row, i) => (
-              <StakeCard
-                key={row.key}
-                row={row}
-                i={i}
-                costUsd={getCostBasis(costBasis, row.chain, row.stake.stakeId)}
-                onSetCost={(usd) => onSetStakeCost(row.chain, row.stake.stakeId, usd)}
-              />
-            ))}
-          </div>
+          {!showQuiet && urgent.length === 0 ? (
+            <p className="empty-inline">
+              No late or grace stakes. End-day clock above covers what’s next — or show quiet
+              stakes.
+            </p>
+          ) : (
+            <div className="stake-stack">
+              {faceStakes.map((row, i) => (
+                <StakeCard
+                  key={row.key}
+                  row={row}
+                  i={i}
+                  costUsd={getCostBasis(costBasis, row.chain, row.stake.stakeId)}
+                  onSetCost={(usd) => onSetStakeCost(row.chain, row.stake.stakeId, usd)}
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
     </section>

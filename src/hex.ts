@@ -338,11 +338,13 @@ export const CHAINS: Record<ChainKey, ChainConfig> = {
     chainId: 1,
     explorerStake: (address) => `https://etherscan.io/address/${address}`,
     rpcUrls: [
-      // Prefer RPCs that allow historical eth_getLogs (PublicNode needs archive token).
-      'https://rpc.mevblocker.io',
-      'https://eth.drpc.org',
+      // eth_call-friendly first; rotate on timeout (mevblocker often flakes under stake scans).
       'https://ethereum-rpc.publicnode.com',
+      'https://eth.drpc.org',
+      'https://rpc.mevblocker.io',
       'https://ethereum.publicnode.com',
+      'https://cloudflare-eth.com',
+      'https://rpc.ankr.com/eth',
     ],
   },
   pulsechain: {

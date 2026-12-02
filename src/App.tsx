@@ -4,7 +4,6 @@ import { DonateFoot } from './DonateFoot'
 import { MaturityExportPanel } from './MaturityExportPanel'
 import { AddressesView } from './ui/AddressesView'
 import { AppDrawer } from './ui/AppDrawer'
-import { AppUpdatePrompt } from './ui/AppUpdatePrompt'
 import { HexBackdrop, ThinkingEyebrow } from './ui/HexChrome'
 import { HelpView } from './ui/HelpView'
 import { MiningView } from './ui/MiningView'
@@ -159,7 +158,10 @@ export function App() {
 
       <main className="main">
         {loadError && (
-          <p className="banner error" role="alert">
+          <p
+            className={`banner ${loadError.startsWith('Partial sync') ? 'warn' : 'error'}`}
+            role={loadError.startsWith('Partial sync') ? 'status' : 'alert'}
+          >
             {loadError}
           </p>
         )}
@@ -177,8 +179,6 @@ export function App() {
             </div>
           </div>
         )}
-
-        <AppUpdatePrompt productName="HEX Watch" />
 
         {view === 'overview' && (
           <OverviewView

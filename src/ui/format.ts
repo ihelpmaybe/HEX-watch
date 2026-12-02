@@ -67,7 +67,10 @@ export function compactChainQuote(raw: string): string {
 
 export function shortSyncError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error)
-  if (/failed to fetch|http request failed|network/i.test(raw)) {
+  if (/took too long|timeout|timed out/i.test(raw)) {
+    return 'RPC timed out (will retry other endpoints next sync)'
+  }
+  if (/failed to fetch|http request failed|network|unreachable/i.test(raw)) {
     return 'RPC unreachable'
   }
   const first = raw.split(/[\n.]/)[0]?.trim() || 'sync failed'

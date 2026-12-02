@@ -1,6 +1,7 @@
 import type { FormEvent, RefObject } from 'react'
 import { isDemoWatchAddress, watchlistHasDemos, type WatchedAddress } from '../data'
 import type { CostBasisMap } from '../costBasis'
+import { RpcPrefs } from './RpcSettings'
 import { addressColor } from './labels'
 
 type Props = {
@@ -42,6 +43,13 @@ export function AddressesView({
         Watchlist
         <em>Local only</em>
       </h1>
+      <p className="watch-tools-hint rpc-jump-hint">
+        Flaky public RPC?{' '}
+        <a href="#rpc-prefs" className="text-link">
+          Add your own below
+        </a>
+        — tried first on the next sync.
+      </p>
 
       <form className="watch-form" onSubmit={onAddAddress}>
         <input
@@ -129,6 +137,8 @@ export function AddressesView({
           </li>
         ))}
       </ul>
+
+      <RpcPrefs />
     </section>
   )
 }
