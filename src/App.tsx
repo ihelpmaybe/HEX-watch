@@ -78,6 +78,7 @@ import {
   toMaturityStake,
 } from './ui/format'
 import { addressColor, hasCustomLabel, walletDisplayName } from './ui/labels'
+import { AppDrawer } from './ui/AppDrawer'
 import { HelpView } from './ui/HelpView'
 import { hashForView, viewFromHash, type FlatStake, type SortKey, type View } from './ui/types'
 import './styles.css'
@@ -939,81 +940,12 @@ export function App() {
         <span>{ptr.refreshing ? 'Syncing…' : ptr.armed ? 'Release to update' : 'Pull to update'}</span>
       </div>
 
-      <div
-        className={`drawer-root${drawerOpen ? ' is-open' : ''}`}
-        aria-hidden={!drawerOpen}
-      >
-        <button
-          type="button"
-          className="drawer-scrim"
-          tabIndex={drawerOpen ? 0 : -1}
-          aria-label="Close menu"
-          onClick={() => setDrawerOpen(false)}
-        />
-        <aside id="app-drawer" className="drawer" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="drawer-head">
-            <p className="drawer-brand">
-              <BrandLogo className="brand-logo" />
-              <span className="brand-title">HEX Watch</span>
-            </p>
-            <button type="button" className="ghost drawer-close" onClick={() => setDrawerOpen(false)}>
-              Close
-            </button>
-          </div>
-
-          <nav className="drawer-nav" aria-label="Primary">
-            {(
-              [
-                ['overview', 'Overview'],
-                ['stakes', 'Mining'],
-                ['chart', 'Chart'],
-                ['addresses', 'Addresses'],
-                ['help', 'Help'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className={view === id ? 'active' : ''}
-                onClick={() => go(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-
-          <nav className="drawer-links" aria-label="HEX, PulseX, and Richard Heart">
-            <p className="eyebrow">Stake / swap</p>
-            <a href="https://go.hex.com/" target="_blank" rel="noreferrer">
-              go.HEX
-            </a>
-            <a href="https://hex.com/" target="_blank" rel="noreferrer">
-              HEX.COM
-            </a>
-            <a href="https://pulsex.com/" target="_blank" rel="noreferrer">
-              PulseX
-            </a>
-            <p className="eyebrow">Richard Heart</p>
-            <a href="https://x.com/RichardHeartWin" target="_blank" rel="noreferrer">
-              X · @RichardHeartWin
-            </a>
-            <a
-              href="https://www.youtube.com/channel/UCta3TYFhzfpPvOtKBDifYJA/videos"
-              target="_blank"
-              rel="noreferrer"
-            >
-              YouTube · Videos
-            </a>
-            <a
-              href="https://www.youtube.com/channel/UCta3TYFhzfpPvOtKBDifYJA/streams"
-              target="_blank"
-              rel="noreferrer"
-            >
-              YouTube · Live
-            </a>
-          </nav>
-        </aside>
-      </div>
+      <AppDrawer
+        open={drawerOpen}
+        view={view}
+        onClose={() => setDrawerOpen(false)}
+        onGo={go}
+      />
 
       <main className="main">
         {loadError && (
