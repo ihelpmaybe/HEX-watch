@@ -17,15 +17,14 @@ npm install
 npm run dev
 ```
 
-## Install on phone (PWA)
+## Use on a phone
 
-Hosted on **GitHub Pages**. After the first deploy:
+Open the live page in Chrome (or another browser):  
+`https://ihelpmaybe.github.io/hex-watch/`
 
-1. On the phone, open the Pages URL in **Chrome** (e.g. `https://ihelpmaybe.github.io/hex-watch/`).
-2. Menu → **Install app** / **Add to Home screen**.
-3. Launch from the icon — works like a standalone app. Watchlist stays in that browser profile.
+Do **not** use Install app / Add to Home screen. This is a normal web page — no installable web app, no service-worker update channel.
 
-Local preview of the production build:
+Local production preview:
 
 ```bash
 npm run build
@@ -34,13 +33,11 @@ npm run preview
 
 ## Deploy
 
-Push to `main` (or `master`). The workflow in `.github/workflows/pages.yml` builds with `BASE_PATH=/<repo>/` and publishes `dist`.
-
-In the GitHub repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Push to `main` (or `master`). The workflow in `.github/workflows/pages.yml` builds with `BASE_PATH=/<repo>/` and publishes `dist`. Live hub face is also copied under `ihelpmaybe.github.io/hex-watch/`.
 
 ## Stack
 
-- React + Vite + TypeScript + PWA (`vite-plugin-pwa`)
+- React + Vite + TypeScript
 - [viem](https://viem.sh) for read-only JSON-RPC
 - HEX contract (public on-chain interface): `0x2b591e99afE9f32eAA6214f7B7629768c40Eeb39`
 

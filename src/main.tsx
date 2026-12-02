@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { assetUrl } from './assetUrl'
-import { registerPromptedSw } from './pwaUpdate'
+import { clearServiceWorkers } from './clearServiceWorkers'
 import './styles.css'
 
 document.documentElement.style.setProperty(
@@ -10,7 +10,7 @@ document.documentElement.style.setProperty(
   `url('${assetUrl('brand/blackBackgroundPattern.jpg')}')`,
 )
 
-registerPromptedSw()
+void clearServiceWorkers()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
