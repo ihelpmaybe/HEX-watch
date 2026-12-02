@@ -35,6 +35,14 @@ npm run preview
 
 Push to `main` (or `master`). The workflow in `.github/workflows/pages.yml` builds with `BASE_PATH=/<repo>/` and publishes `dist`. Live hub face is also copied under `ihelpmaybe.github.io/hex-watch/`.
 
+## Help (in the app)
+
+Open **Help** in the live UI (`#/help`) for:
+
+- What each screen does (Overview · Mining · Chart · Addresses)
+- FAQ (watch-only, localStorage, RPC flakes, demo data, phone use)
+- Contract breakdown with explorer links (HEX · HSIM · Hedron · Communis)
+
 ## Stack
 
 - React + Vite + TypeScript

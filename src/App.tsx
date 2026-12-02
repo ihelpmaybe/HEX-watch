@@ -78,6 +78,7 @@ import {
   toMaturityStake,
 } from './ui/format'
 import { addressColor, hasCustomLabel, walletDisplayName } from './ui/labels'
+import { HelpView } from './ui/HelpView'
 import { hashForView, viewFromHash, type FlatStake, type SortKey, type View } from './ui/types'
 import './styles.css'
 
@@ -967,6 +968,7 @@ export function App() {
                 ['stakes', 'Mining'],
                 ['chart', 'Chart'],
                 ['addresses', 'Addresses'],
+                ['help', 'Help'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -1112,6 +1114,7 @@ export function App() {
             onImportFile={(file) => void importLocalBackup(file)}
           />
         )}
+        {view === 'help' && <HelpView />}
       </main>
       <MaturityExportPanel
         open={calExportOpen}
