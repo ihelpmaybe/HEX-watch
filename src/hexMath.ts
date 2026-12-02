@@ -22,6 +22,7 @@ export function formatDayDate(day: number): string {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'UTC',
   })
 }
 

@@ -128,17 +128,17 @@ interface SnapshotCacheFile {
  * Pulse: HSI / multi-stake wallets from recent StakeStart logs.
  */
 const SAMPLE_STAKERS: { address: Address; label: string }[] = [
-  { address: '0x7Bc305aDd61a819C139FC78852896e6871219750', label: 'HSI owner' },
-  { address: '0xAc051F33b50Df8fEfB131312E1C3eC9682C0b60B', label: 'ETH native' },
-  { address: '0x0aF25044F535566B1300235FC5c2368f21578D1f', label: 'Pulse wallet A' },
-  { address: '0x6Fc1081eF00c83dDD831BE1E81145c06C3DE942c', label: 'Pulse wallet B' },
-  { address: '0x9eF8D25059c130eDE89A17b15cc32D6057839425', label: 'Pulse multi' },
-  { address: '0xB591aCcF75cF5eEF0a1B22859c2c827DdcF2BA93', label: 'Pulse wallet C' },
+  { address: '0x7Bc305aDd61a819C139FC78852896e6871219750', label: 'Demo · HSI owner' },
+  { address: '0xAc051F33b50Df8fEfB131312E1C3eC9682C0b60B', label: 'Demo · ETH native' },
+  { address: '0x0aF25044F535566B1300235FC5c2368f21578D1f', label: 'Demo · Pulse A' },
+  { address: '0x6Fc1081eF00c83dDD831BE1E81145c06C3DE942c', label: 'Demo · Pulse B' },
+  { address: '0x9eF8D25059c130eDE89A17b15cc32D6057839425', label: 'Demo · Pulse multi' },
+  { address: '0xB591aCcF75cF5eEF0a1B22859c2c827DdcF2BA93', label: 'Demo · Pulse C' },
 ]
 
 /** Older seed that may still sit in localStorage. */
 const LEGACY_SAMPLE_LABELS: Record<string, string> = {
-  '0x0347b27ec362bd03d475155b696f9cd696b4aefa': 'Pulse wallet D',
+  '0x0347b27ec362bd03d475155b696f9cd696b4aefa': 'Demo · Pulse D',
 }
 
 function shortWatchLabel(address: string) {
@@ -173,13 +173,20 @@ export function loadWatchlist(): WatchedAddress[] {
   }
 }
 
-/** Apply sample nicknames when the stored label is still a placeholder. */
+/** Apply demo nicknames for known sample wallets (or placeholders). */
 function withSampleNames(list: WatchedAddress[]): { list: WatchedAddress[]; dirty: boolean } {
   let dirty = false
   const next = list.map((entry) => {
-    if (!isPlaceholderWatchLabel(entry.label, entry.address)) return entry
     const want = sampleLabelFor(entry.address)
-    if (!want || want === entry.label) return entry
+    if (!want) return entry
+    // Always keep known demo wallets labeled as Demo · …
+    if (isDemoWatchAddress(entry.address)) {
+      if (entry.label === want) return entry
+      dirty = true
+      return { ...entry, label: want }
+    }
+    if (!isPlaceholderWatchLabel(entry.label, entry.address)) return entry
+    if (want === entry.label) return entry
     dirty = true
     return { ...entry, label: want }
   })
@@ -330,6 +337,22 @@ function normalizeStakeRow(st: StakeRow): StakeRow {
   }
 }
 
+function writeSnapshotCache(file: SnapshotCacheFile) {
+  try {
+    localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(file))
+  } catch (error) {
+    const quota =
+      (typeof DOMException !== 'undefined' &&
+        error instanceof DOMException &&
+        error.name === 'QuotaExceededError') ||
+      (error instanceof Error && /quota/i.test(error.message))
+    if (quota) {
+      throw new Error('Browser storage full — clear demo data or export a backup, then retry.')
+    }
+    throw error
+  }
+}
+
 export function saveCachedSnapshots(
   chain: ChainKey,
   snapshots: AddressSnapshot[],
@@ -340,7 +363,33 @@ export function saveCachedSnapshots(
     savedAt,
     snapshots,
   }
-  localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(file))
+  writeSnapshotCache(file)
+}
+
+/** Remove one chain’s snapshot cache entry. */
+export function clearCachedSnapshots(chain: ChainKey) {
+  const file = readSnapshotCache()
+  if (!file.byChain[chain]) return
+  delete file.byChain[chain]
+  writeSnapshotCache(file)
+}
+
+/** Fresh RPC rows win; missing addresses fall back to the prior cache for that chain. */
+export function mergeSnapshotsWithCache(
+  chain: ChainKey,
+  fresh: AddressSnapshot[],
+  watchlist: WatchedAddress[],
+): AddressSnapshot[] {
+  const freshMap = new Map(fresh.map((s) => [s.address.toLowerCase(), s]))
+  const { snapshots: prior } = loadCachedSnapshots(chain)
+  const priorMap = new Map(prior.map((s) => [s.address.toLowerCase(), s]))
+  const out: AddressSnapshot[] = []
+  for (const entry of watchlist) {
+    const key = entry.address.toLowerCase()
+    const hit = freshMap.get(key) ?? priorMap.get(key)
+    if (hit) out.push(hit)
+  }
+  return out
 }
 
 export function pruneCachedSnapshots(chain: ChainKey, watchlist: WatchedAddress[]) {
@@ -350,9 +399,7 @@ export function pruneCachedSnapshots(chain: ChainKey, watchlist: WatchedAddress[
   const next = snapshots.filter((s) => keep.has(s.address.toLowerCase()))
   if (next.length !== snapshots.length) {
     if (next.length === 0) {
-      const file = readSnapshotCache()
-      delete file.byChain[chain]
-      localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(file))
+      clearCachedSnapshots(chain)
       return { snapshots: [], savedAt: null }
     }
     // Keep original savedAt — pruning is not a chain refresh.
