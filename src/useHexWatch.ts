@@ -1,16 +1,5 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-} from 'react'
-import {
-  loadCostBasis,
-  replaceCostBasis,
-  setCostBasisEntry,
-  type CostBasisMap,
-} from './costBasis'
+import { useCallback, useMemo, useRef, type FormEvent } from 'react'
+import { setCostBasisEntry } from './costBasis'
 import {
   buildAddressOptions,
   buildFlatStakes,
@@ -20,116 +9,105 @@ import {
   filterAndSortStakes,
   scopeSnapshots,
 } from './hexBoard'
-import { buildLocalBackup, parseLocalBackup } from './backup'
 import {
-  BOTH_CHAINS,
-  cacheIsStale,
   clearDemoWatchlist,
   installDemoWatchlist,
-  loadSnapshot,
-  missingWatchlistSnapshotsBoth,
   normalizeAddress,
-  clearCachedSnapshots,
-  mergeSnapshotsWithCache,
-  pruneCachedSnapshotsBoth,
-  saveCachedSnapshots,
-  saveWatchlist,
-  seedSampleWatchlist,
   watchlistHasDemos,
-  type AddressSnapshot,
-  type StakeRow,
   type WatchedAddress,
 } from './data'
-import { formatGasCompare, loadGasBoard, loadGasHistory, type GasBoard } from './gasBoard'
-import { loadQuotesBoth } from './quotes'
+import { formatGasCompare } from './gasBoard'
 import { CHAINS, type ChainKey } from './hex'
-import { estimateHexDay, formatDayDate } from './hexMath'
+import { formatDayDate } from './hexMath'
+import {
+  exportLocalBackupFile,
+  importLocalBackupFile,
+  loadAllSnapshots,
+  loadStakeHistoryScan,
+  persistWatchlist,
+} from './hexWatchSync'
 import {
   DEFAULT_HEX_CHART_ID,
   chartsByFamily,
   hexChartById,
   type ChartFamily,
 } from './pairTrades'
-import {
-  loadTshareBoth,
-  type TshareSnap,
-} from './tshare'
-import {
-  loadEndedHistoryForWatchlist,
-  loadHistoryCache,
-  type HistoryProgress,
-} from './stakeHistory'
 import { usePullToRefresh } from './usePullToRefresh'
-import {
-  shortSyncError,
-  toMaturityStake,
-} from './ui/format'
-import { hashForView, viewFromHash, type SortKey, type View } from './ui/types'
+import { toMaturityStake } from './ui/format'
+import { hashForView, type View } from './ui/types'
+import { useHexWatchEffects } from './useHexWatchEffects'
+import { useHexWatchState } from './useHexWatchState'
 
 export function useHexWatch() {
-  const [view, setView] = useState<View>(() =>
-    typeof window !== 'undefined' ? viewFromHash() : 'overview',
-  )
-  const [chain, setChain] = useState<ChainKey | 'all'>('all')
-  const [watchlist, setWatchlist] = useState<WatchedAddress[]>(() => seedSampleWatchlist())
-  const [addressInput, setAddressInput] = useState('')
-  const [labelInput, setLabelInput] = useState('')
-  const [formError, setFormError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [snapshots, setSnapshots] = useState<AddressSnapshot[]>(() => {
-    const seeded = seedSampleWatchlist()
-    return pruneCachedSnapshotsBoth(seeded).snapshots
-  })
-  const [cacheSavedAt, setCacheSavedAt] = useState<string | null>(() => {
-    const seeded = seedSampleWatchlist()
-    return pruneCachedSnapshotsBoth(seeded).savedAt
-  })
-  const [filter, setFilter] = useState<'all' | StakeRow['status']>('all')
-  const [addrFilter, setAddrFilter] = useState<'all' | string>('all')
-  const [monthFilter, setMonthFilter] = useState<string | null>(null)
-  const [calExportOpen, setCalExportOpen] = useState(false)
-  const [sortBy, setSortBy] = useState<SortKey>('soonest')
-  const [hexDay, setHexDay] = useState(() => estimateHexDay())
-  const [askUpdate, setAskUpdate] = useState(false)
-  const [updateReason, setUpdateReason] = useState<string | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [chartTab, setChartTab] = useState(DEFAULT_HEX_CHART_ID)
-  const [chartFamily, setChartFamily] = useState<ChartFamily>('hex')
-  const syncingRef = useRef(false)
-  const importFileRef = useRef<HTMLInputElement>(null)
-  const [gasBoard, setGasBoard] = useState<GasBoard | null>(() => {
-    const history = loadGasHistory()
-    const last = history[history.length - 1]
-    if (!last) return null
-    return {
-      ethGwei: last.ethGwei,
-      plsGwei: last.plsGwei,
-      ethUsd: last.ethUsd,
-      plsUsd: last.plsUsd,
-      premium: last.premium,
-      premiumLabel: formatGasCompare({
-        ethGwei: last.ethGwei,
-        plsGwei: last.plsGwei,
-        ethUsd: last.ethUsd,
-        plsUsd: last.plsUsd,
-        premium: last.premium,
-        premiumLabel: '',
-        history,
-        sampledAt: last.at,
-      }).premiumLabel,
-      history,
-      sampledAt: last.at,
-    }
-  })
-  const [tshareBoard, setTshareBoard] = useState<Record<ChainKey, TshareSnap> | null>(null)
-  const [costBasis, setCostBasis] = useState<CostBasisMap>(() => loadCostBasis())
-  const [historyByKey, setHistoryByKey] = useState<Record<string, StakeRow[]>>({})
-  const [historyLoading, setHistoryLoading] = useState(false)
-  const [historyProgress, setHistoryProgress] = useState<string | null>(null)
-  const [historyError, setHistoryError] = useState<string | null>(null)
-  const [historyReady, setHistoryReady] = useState(false)
-  const historyLoadingRef = useRef(false)
+  const s = useHexWatchState()
+  const {
+    view,
+    setView,
+    chain,
+    setChain,
+    watchlist,
+    setWatchlist,
+    addressInput,
+    setAddressInput,
+    labelInput,
+    setLabelInput,
+    formError,
+    setFormError,
+    loading,
+    setLoading,
+    loadError,
+    setLoadError,
+    snapshots,
+    setSnapshots,
+    cacheSavedAt,
+    setCacheSavedAt,
+    filter,
+    setFilter,
+    addrFilter,
+    setAddrFilter,
+    monthFilter,
+    setMonthFilter,
+    calExportOpen,
+    setCalExportOpen,
+    sortBy,
+    setSortBy,
+    hexDay,
+    setHexDay,
+    askUpdate,
+    setAskUpdate,
+    updateReason,
+    setUpdateReason,
+    drawerOpen,
+    setDrawerOpen,
+    chartTab,
+    setChartTab,
+    chartFamily,
+    setChartFamily,
+    syncingRef,
+    importFileRef,
+    gasBoard,
+    setGasBoard,
+    tshareBoard,
+    setTshareBoard,
+    costBasis,
+    setCostBasis,
+    historyByKey,
+    setHistoryByKey,
+    historyLoading,
+    setHistoryLoading,
+    historyProgress,
+    setHistoryProgress,
+    historyError,
+    setHistoryError,
+    historyReady,
+    setHistoryReady,
+    historyLoadingRef,
+  } = s
+
+  const snapshotsRef = useRef(snapshots)
+  snapshotsRef.current = snapshots
+  const cacheSavedAtRef = useRef(cacheSavedAt)
+  cacheSavedAtRef.current = cacheSavedAt
 
   const chainMeta =
     chain === 'all'
@@ -147,152 +125,114 @@ export function useHexWatch() {
     }
   }
 
-  useEffect(() => {
-    if (!drawerOpen) return
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setDrawerOpen(false)
+  const go = useCallback((next: View) => {
+    setView(next)
+    if (next !== 'stakes') {
+      setChain('all')
+      setMonthFilter(null)
     }
-    window.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
+    setDrawerOpen(false)
+    const nextHash = hashForView(next)
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash)
     }
-  }, [drawerOpen])
+  }, [setView, setChain, setMonthFilter, setDrawerOpen])
 
-  // Calendar HEX day — no RPC. Tick every minute so day rolls over locally.
-  useEffect(() => {
-    function tick() {
-      setHexDay(estimateHexDay())
-    }
-    tick()
-    const id = window.setInterval(tick, 60_000)
-    return () => window.clearInterval(id)
-  }, [])
+  const loadAll = useCallback(async (entries: WatchedAddress[]) => {
+    await loadAllSnapshots({
+      entries,
+      syncingRef,
+      snapshots: snapshotsRef.current,
+      cacheSavedAt: cacheSavedAtRef.current,
+      setSnapshots,
+      setCacheSavedAt,
+      setAskUpdate,
+      setUpdateReason,
+      setLoading,
+      setLoadError,
+      setGasBoard,
+      setTshareBoard,
+    })
+  }, [
+    syncingRef,
+    setSnapshots,
+    setCacheSavedAt,
+    setAskUpdate,
+    setUpdateReason,
+    setLoading,
+    setLoadError,
+    setGasBoard,
+    setTshareBoard,
+  ])
 
-  function evaluateUpdateNeed(
-    nextWatch: WatchedAddress[],
-    nextSnaps: AddressSnapshot[],
-    savedAt: string | null,
-  ) {
-    if (nextWatch.length === 0) {
-      setAskUpdate(false)
-      setUpdateReason(null)
-      return 'idle' as const
-    }
-    const missing = missingWatchlistSnapshotsBoth(nextWatch, nextSnaps)
-    if (missing.length > 0) {
-      setAskUpdate(false)
-      setUpdateReason(null)
-      return 'index' as const
-    }
-    if (cacheIsStale(savedAt)) {
-      setAskUpdate(true)
-      setUpdateReason(
-        savedAt
-          ? `Local data from ${new Date(savedAt).toLocaleString()}. Update from chain?`
-          : 'Local cache is stale. Update from chain?',
-      )
-      return 'stale' as const
-    }
-    setAskUpdate(false)
-    setUpdateReason(null)
-    return 'fresh' as const
-  }
+  const loadStakeHistory = useCallback(
+    async (force = false) => {
+      await loadStakeHistoryScan({
+        force,
+        watchlist,
+        chain,
+        historyLoadingRef,
+        setHistoryByKey,
+        setHistoryReady,
+        setHistoryLoading,
+        setHistoryError,
+        setHistoryProgress,
+      })
+    },
+    [
+      watchlist,
+      chain,
+      historyLoadingRef,
+      setHistoryByKey,
+      setHistoryReady,
+      setHistoryLoading,
+      setHistoryError,
+      setHistoryProgress,
+    ],
+  )
 
-  // Restore local cache once. Auto-index only when nothing is cached yet.
-  useEffect(() => {
-    let cancelled = false
-    const { snapshots: cached, savedAt } = pruneCachedSnapshotsBoth(watchlist)
-    setSnapshots(cached)
-    setCacheSavedAt(savedAt)
-    const need = evaluateUpdateNeed(watchlist, cached, savedAt)
-    if (need === 'index' && watchlist.length > 0) {
-      void (async () => {
-        if (cancelled) return
-        await loadAll(watchlist)
-      })()
-    }
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // T-share board can refresh without a full stake reindex.
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      try {
-        const quotes = await loadQuotesBoth()
-        if (cancelled) return
-        const board = await loadTshareBoth({
-          ethereum: quotes.ethereum.hexUsd,
-          pulsechain: quotes.pulsechain.hexUsd,
-        })
-        if (!cancelled) setTshareBoard(board)
-      } catch {
-        /* keep prior board */
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  // Prefill ended-history from local cache (no RPC).
-  useEffect(() => {
-    const next: Record<string, StakeRow[]> = {}
-    let any = false
-    for (const entry of watchlist) {
-      for (const key of BOTH_CHAINS) {
-        const cached = loadHistoryCache(key, entry.address)
-        if (cached) {
-          next[`${key}:${entry.address.toLowerCase()}`] = cached.stakes
-          any = true
-        }
-      }
-    }
-    if (any) {
-      setHistoryByKey(next)
-      setHistoryReady(true)
-    }
-  }, [watchlist])
-
-  // Lazy-load ended history when the Ended tab is opened.
-  useEffect(() => {
-    if (filter !== 'ended' || watchlist.length === 0) return
-    if (historyReady || historyLoadingRef.current) return
-    void loadStakeHistory(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, watchlist, chain])
+  useHexWatchEffects({
+    drawerOpen,
+    setDrawerOpen,
+    setHexDay,
+    watchlist,
+    setSnapshots,
+    setCacheSavedAt,
+    setAskUpdate,
+    setUpdateReason,
+    setTshareBoard,
+    setHistoryByKey,
+    setHistoryReady,
+    filter,
+    chain,
+    historyReady,
+    historyLoadingRef,
+    loadAll,
+    loadStakeHistory,
+    view,
+    setView,
+  })
 
   const scopedSnapshots = useMemo(
     () => scopeSnapshots(snapshots, chain),
     [snapshots, chain],
   )
-
   const liveDay = useMemo(
     () => computeLiveDay(hexDay, scopedSnapshots),
     [hexDay, scopedSnapshots],
   )
-
   const flatStakes = useMemo(
     () => buildFlatStakes(scopedSnapshots, watchlist, hexDay),
     [scopedSnapshots, watchlist, hexDay],
   )
-
   const historicalFlat = useMemo(
     () => buildHistoricalFlat(historyByKey, chain, watchlist, liveDay),
     [historyByKey, chain, watchlist, liveDay],
   )
-
   const addressOptions = useMemo(
     () => buildAddressOptions(flatStakes, watchlist),
     [flatStakes, watchlist],
   )
-
   const filteredStakes = useMemo(
     () =>
       filterAndSortStakes({
@@ -305,7 +245,6 @@ export function useHexWatch() {
       }),
     [flatStakes, historicalFlat, filter, addrFilter, monthFilter, sortBy],
   )
-
   const stats = useMemo(
     () =>
       buildStats({
@@ -319,80 +258,20 @@ export function useHexWatch() {
       }),
     [scopedSnapshots, flatStakes, liveDay, cacheSavedAt, chain, costBasis, tshareBoard],
   )
+
   function persist(next: WatchedAddress[]) {
-    setWatchlist(next)
-    saveWatchlist(next)
-    const pruned = pruneCachedSnapshotsBoth(next)
-    setSnapshots(pruned.snapshots)
-    setCacheSavedAt(pruned.savedAt)
-    return evaluateUpdateNeed(next, pruned.snapshots, pruned.savedAt)
+    return persistWatchlist(
+      next,
+      setWatchlist,
+      setSnapshots,
+      setCacheSavedAt,
+      setAskUpdate,
+      setUpdateReason,
+    )
   }
 
   function setStakeCost(chainKey: ChainKey, stakeId: number, usd: number | null) {
     setCostBasis((prev) => setCostBasisEntry(prev, chainKey, stakeId, usd))
-  }
-
-  async function loadStakeHistory(force = false) {
-    if (historyLoadingRef.current) return
-    if (watchlist.length === 0) {
-      setHistoryByKey({})
-      setHistoryReady(true)
-      return
-    }
-    historyLoadingRef.current = true
-    setHistoryLoading(true)
-    setHistoryError(null)
-    setHistoryProgress('Reading quotes…')
-    try {
-      const quotes = await loadQuotesBoth()
-      const addrs = watchlist.map((w) => w.address)
-      const chains: ChainKey[] =
-        chain === 'all' ? [...BOTH_CHAINS] : [chain]
-      const result = await loadEndedHistoryForWatchlist(
-        addrs,
-        {
-          ethereum: quotes.ethereum.hexUsd,
-          pulsechain: quotes.pulsechain.hexUsd,
-        },
-        {
-          force,
-          chains,
-          onProgress: (p: HistoryProgress) => setHistoryProgress(p.label),
-          onPartial: (key, stakes) => {
-            setHistoryByKey((prev) => ({ ...prev, [key]: stakes }))
-            setHistoryReady(true)
-          },
-        },
-      )
-      setHistoryByKey((prev) => {
-        const next = { ...prev }
-        for (const [k, stakes] of Object.entries(result.byKey)) {
-          next[k] = stakes
-        }
-        // Drop keys for chains/addresses no longer in scope when force-refreshing scoped chain
-        if (force && chain !== 'all') {
-          for (const k of Object.keys(next)) {
-            if (!k.startsWith(`${chain}:`)) continue
-            if (!result.byKey[k]) delete next[k]
-          }
-        }
-        return next
-      })
-      if (result.errors.length) {
-        setHistoryError(
-          `Partial history · ${result.errors.slice(0, 2).join(' · ')}`,
-        )
-      } else if (result.partial) {
-        setHistoryError('Partial history · some RPC ranges failed')
-      }
-      setHistoryReady(true)
-    } catch (error) {
-      setHistoryError(error instanceof Error ? error.message : 'History scan failed.')
-    } finally {
-      setHistoryProgress(null)
-      setHistoryLoading(false)
-      historyLoadingRef.current = false
-    }
   }
 
   function openMaturityMonth(key: string) {
@@ -403,142 +282,23 @@ export function useHexWatch() {
   }
 
   function exportLocalBackup() {
-    const payload = buildLocalBackup(watchlist, costBasis)
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `hex-watch-backup-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
+    exportLocalBackupFile(watchlist, costBasis)
   }
 
   async function importLocalBackup(file: File) {
-    setFormError(null)
-    try {
-      const text = await file.text()
-      let raw: unknown
-      try {
-        raw = JSON.parse(text)
-      } catch {
-        throw new Error('Could not read that JSON file.')
-      }
-      const backup = parseLocalBackup(raw)
-      const hasWatch = backup.watchlist.length > 0
-      const hasCost = Object.keys(backup.costBasis).length > 0
-      if (!hasWatch && !hasCost) {
-        throw new Error('Backup is empty.')
-      }
-      const ok = window.confirm(
-        hasWatch
-          ? `Replace local watchlist (${backup.watchlist.length} address${
-              backup.watchlist.length === 1 ? '' : 'es'
-            }) and cost basis?`
-          : 'Replace local cost basis from this file?',
-      )
-      if (!ok) return
-
-      if (hasWatch) {
-        const need = persist(backup.watchlist)
-        setCostBasis(replaceCostBasis(backup.costBasis))
-        setAddrFilter('all')
-        go('overview')
-        if (need === 'index') await loadAll(backup.watchlist)
-        else setAskUpdate(true)
-      } else {
-        setCostBasis(replaceCostBasis(backup.costBasis))
-      }
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Import failed.')
-    }
-  }
-
-  async function loadAll(entries: WatchedAddress[]) {
-    if (syncingRef.current) return
-    if (entries.length === 0) {
-      setSnapshots([])
-      for (const key of BOTH_CHAINS) saveCachedSnapshots(key, [])
-      setCacheSavedAt(new Date().toISOString())
-      setAskUpdate(false)
-      setUpdateReason(null)
-      return
-    }
-    syncingRef.current = true
-    setLoading(true)
-    setLoadError(null)
-    setAskUpdate(false)
-    setUpdateReason(null)
-    try {
-      const quotesByChain = await loadQuotesBoth()
-      const board = await loadGasBoard({
-        ...quotesByChain.ethereum,
-        plsUsd: quotesByChain.pulsechain.plsUsd,
-        source: `${quotesByChain.ethereum.source} + ${quotesByChain.pulsechain.source}`,
-      })
-      setGasBoard(board)
-
-      try {
-        const tshare = await loadTshareBoth({
-          ethereum: quotesByChain.ethereum.hexUsd,
-          pulsechain: quotesByChain.pulsechain.hexUsd,
-        })
-        setTshareBoard(tshare)
-      } catch {
-        /* keep prior */
-      }
-
-      const freshByChain: Record<ChainKey, AddressSnapshot[]> = {
-        ethereum: [],
-        pulsechain: [],
-      }
-      const errors: string[] = []
-      for (const key of BOTH_CHAINS) {
-        for (const entry of entries) {
-          try {
-            freshByChain[key].push(
-              await loadSnapshot(key, entry.address, board, quotesByChain[key]),
-            )
-          } catch (error) {
-            errors.push(
-              `${CHAINS[key].label} ${entry.address.slice(0, 6)}…: ${shortSyncError(error)}`,
-            )
-          }
-        }
-      }
-
-      if (freshByChain.ethereum.length === 0 && freshByChain.pulsechain.length === 0) {
-        throw new Error(errors[0] ?? 'Refresh failed on both chains.')
-      }
-
-      const savedAt = new Date().toISOString()
-      const byChain: Record<ChainKey, AddressSnapshot[]> = {
-        ethereum: [],
-        pulsechain: [],
-      }
-      for (const key of BOTH_CHAINS) {
-        const merged = mergeSnapshotsWithCache(key, freshByChain[key], entries)
-        byChain[key] = merged
-        if (merged.length === 0) {
-          clearCachedSnapshots(key)
-        } else {
-          saveCachedSnapshots(key, merged, savedAt)
-        }
-      }
-      const next = [...byChain.ethereum, ...byChain.pulsechain]
-      setSnapshots(next)
-      setCacheSavedAt(savedAt)
-      setAskUpdate(false)
-      setUpdateReason(null)
-      if (errors.length) {
-        setLoadError(`Partial sync · ${errors.slice(0, 2).join(' · ')}`)
-      }
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'Refresh failed.')
-      evaluateUpdateNeed(entries, snapshots, cacheSavedAt)
-    } finally {
-      syncingRef.current = false
-      setLoading(false)
-    }
+    await importLocalBackupFile({
+      file,
+      setFormError,
+      setCostBasis,
+      setAddrFilter,
+      setAskUpdate,
+      setWatchlist,
+      setSnapshots,
+      setCacheSavedAt,
+      setUpdateReason,
+      go,
+      loadAll,
+    })
   }
 
   async function addAddress(event: FormEvent) {
@@ -605,34 +365,6 @@ export function useHexWatch() {
   }
 
   const ptr = usePullToRefresh(pullRefresh, drawerOpen || loading)
-
-  function go(next: View) {
-    setView(next)
-    if (next !== 'stakes') {
-      setChain('all')
-      setMonthFilter(null)
-    }
-    setDrawerOpen(false)
-    const nextHash = hashForView(next)
-    if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash)
-    }
-  }
-
-  useEffect(() => {
-    function onHash() {
-      setView(viewFromHash())
-    }
-    window.addEventListener('hashchange', onHash)
-    window.addEventListener('popstate', onHash)
-    if (!window.location.hash) {
-      window.history.replaceState(null, '', hashForView(view))
-    }
-    return () => {
-      window.removeEventListener('hashchange', onHash)
-      window.removeEventListener('popstate', onHash)
-    }
-  }, [])
 
   function dismissUpdate() {
     setAskUpdate(false)
