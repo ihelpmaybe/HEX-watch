@@ -1,4 +1,4 @@
-/** Anonymous hub visit pixel (one hit per browser session). No Google/Meta. */
+/** Hub visit pixel — one anonymous hit per browser session. */
 export function loadVisitPixel(site: 'hex-watch' | 'hsi-watch'): void {
   if (typeof document === 'undefined') return
   const sel = `script[src*="visit-pixel.js"][data-site="${site}"]`

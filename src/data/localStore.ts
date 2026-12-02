@@ -134,7 +134,7 @@ function withSampleNames(list: WatchedAddress[]): { list: WatchedAddress[]; dirt
   const next = list.map((entry) => {
     const want = sampleLabelFor(entry.address)
     if (!want) return entry
-    // Always keep known demo wallets labeled as Demo · …
+    // Keep known sample wallets labeled Demo · …
     if (isDemoWatchAddress(entry.address)) {
       if (entry.label === want) return entry
       dirty = true

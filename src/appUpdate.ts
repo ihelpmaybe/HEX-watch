@@ -52,7 +52,6 @@ export function isNewerBuild(remote: string, local: string): boolean {
   return remote !== local
 }
 
-/** User-chosen reload only — never call this without a click. */
 export function reloadForUpdate(): void {
   window.location.reload()
 }

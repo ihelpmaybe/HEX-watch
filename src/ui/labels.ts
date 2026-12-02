@@ -17,7 +17,7 @@ export function shortAddr(address: string) {
   return `${address.slice(0, 6)}…${address.slice(-4)}`
 }
 
-/** Real user nickname — not the auto short-addr and not seed Sample/Demo noise. */
+/** True when the label is a custom nickname (not the short-address default). */
 export function hasCustomLabel(label: string, address: string) {
   const short = shortAddr(address)
   if (!label || label === short || label.toLowerCase() === address.toLowerCase()) return false

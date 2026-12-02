@@ -1,4 +1,4 @@
-/** Inline HEX.COM-style mark so Pages base-path can't break the header logo. */
+/** Inline brand mark for header (avoids base-path asset misses). */
 export function BrandLogo({ className }: { className?: string }) {
   return (
     <svg

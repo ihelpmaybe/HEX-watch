@@ -10,7 +10,7 @@ export function formatHex(value: string) {
   return n.toLocaleString(undefined, { maximumFractionDigits: 2 })
 }
 
-/** HDRN can be dust vs HEX — don't round a paying balance to 0. */
+/** Format HDRN without rounding a small nonzero balance to 0. */
 export function formatHdrn(value: string) {
   const n = Number(value)
   if (!Number.isFinite(n)) return '—'

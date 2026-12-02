@@ -1,4 +1,4 @@
-/** In-app Help copy. Keep plain and stranger-facing — no board vocabulary. */
+/** In-app Help copy. */
 
 export type HelpLink = { label: string; href: string }
 
