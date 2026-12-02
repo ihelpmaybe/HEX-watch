@@ -1,5 +1,7 @@
 node_modules/
 dist/
+public/version.json
+
 .handoff/
 bakeoff/
 .tools/

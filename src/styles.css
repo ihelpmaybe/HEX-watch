@@ -420,6 +420,29 @@ select {
   margin-top: 0;
 }
 
+.drawer-links button.ghost {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+}
+
+.drawer-links button.ghost:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.drawer-update-note {
+  margin: 0.25rem 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
 .drawer-links a {
   color: var(--mute);
   text-decoration: none;
