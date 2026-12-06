@@ -35,7 +35,7 @@ Do **not** use Install app / Add to Home screen. This is a normal web page — n
 
 ## Deploy
 
-Push to `main` (or `master`). The workflow in `.github/workflows/pages.yml` builds with `BASE_PATH=/HEX-watch/` and publishes `dist`. The hub mirror also serves the same face from `ihelpmaybe.github.io/hex-watch/` (repo folder name is `HEX-watch`; public URL path is `hex-watch`).
+Push to `main` (or `master`). The workflow in `.github/workflows/pages.yml` builds with `BASE_PATH=/hex-watch/` and publishes `dist`. The hub mirror also serves the same face from `ihelpmaybe.github.io/hex-watch/` (repo folder name is `HEX-watch`; public URL path is `hex-watch`).
 
 ## Help (in the app)
 
