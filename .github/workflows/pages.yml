@@ -27,7 +27,8 @@ jobs:
         run: npm ci
       - name: Build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # Canonical public path is lowercase (hub + Pages face).
+          BASE_PATH: /hex-watch/
         run: npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -26,6 +26,7 @@ import {
   loadStakeHistoryScan,
   persistWatchlist,
 } from './hexWatchSync'
+import { hitVisit } from './visitPixel'
 import {
   DEFAULT_HEX_CHART_ID,
   chartsByFamily,
@@ -143,6 +144,7 @@ export function useHexWatch() {
       setGasBoard,
       setTshareBoard,
     })
+    if (entries.length > 0) hitVisit('hex-watch', 'lookup')
   }, [
     syncingRef,
     setSnapshots,

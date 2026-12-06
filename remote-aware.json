@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "HEX-watch",
+  "name": "HEX Watch",
+  "visit_slug": "hex-watch",
+  "public": true,
+  "repo": "https://github.com/ihelpmaybe/HEX-watch",
+  "faces": [
+    { "role": "hub", "url": "https://ihelpmaybe.github.io/hex-watch/" }
+  ],
+  "health_url": null,
+  "dependabot": true,
+  "package_dirs": ["/"],
+  "footer": true,
+  "analytics": true,
+  "sealed": false,
+  "notes": "Watch-only static Pages face. No wallet, no always-on server, no health endpoint. Do not Install/Add to Home Screen — normal web page only."
+}
