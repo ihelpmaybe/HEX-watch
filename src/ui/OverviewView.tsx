@@ -405,7 +405,8 @@ export function OverviewView({
           <h2>No stakes on {chainLabel}</h2>
           <p>
             {scopedSnapshots.length} watched address
-            {scopedSnapshots.length === 1 ? '' : 'es'} returned stakeCount 0.
+            {scopedSnapshots.length === 1 ? '' : 'es'} · none have open HEX stakes on this
+            chain. Try the other chain toggle, or add a different address.
           </p>
         </div>
       ) : flatStakes.length === 0 && loading ? (
