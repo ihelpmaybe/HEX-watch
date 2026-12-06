@@ -14,5 +14,5 @@
   "footer": true,
   "analytics": true,
   "sealed": false,
-  "notes": "Watch-only static Pages face. No wallet, no always-on server, no health endpoint. Do not Install/Add to Home Screen. Dep updates: Renovate (renovate.json) owns non-major pins — Dependabot version updates removed on purpose."
+  "notes": "Watch-only static face. Live mirror is the hub path ihelpmaybe.github.io/hex-watch/ (product GitHub Pages Actions deploy is currently failing enablement). No wallet, no always-on server, no health endpoint. Do not Install/Add to Home Screen. Dep updates: Renovate owns non-major pins."
 }
