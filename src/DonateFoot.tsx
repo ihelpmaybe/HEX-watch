@@ -17,5 +17,5 @@ export function DonateFoot() {
     document.body.appendChild(s);
   }, []);
 
-  return <div id="ihmb-footer" />;
+  return <div id="ihmb-footer" data-ihmb-site="hex-watch" />;
 }

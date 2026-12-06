@@ -10,19 +10,16 @@ UI uses official HEX.COM brand tokens and fair-use logo assets from [hex.com/dow
 
 This project is an independent build. It is **not** Staker, StakerApp, StakeView, or any private handoff package from another author. Do not copy proprietary source, branding, or docs from those projects into this repo.
 
+## Live
+
+`https://ihelpmaybe.github.io/hex-watch/`
+
 ## Run
 
 ```bash
 npm install
 npm run dev
 ```
-
-## Use on a phone
-
-Open the live page in Chrome (or another browser):  
-`https://ihelpmaybe.github.io/hex-watch/`
-
-Do **not** use Install app / Add to Home screen. This is a normal web page — no installable web app, no service-worker update channel.
 
 Local production preview:
 
@@ -31,9 +28,14 @@ npm run build
 npm run preview
 ```
 
+## Use on a phone
+
+Open the live page in Chrome (or another browser).  
+Do **not** use Install app / Add to Home screen. This is a normal web page — no installable web app, no service-worker update channel.
+
 ## Deploy
 
-Push to `main` (or `master`). The workflow in `.github/workflows/pages.yml` builds with `BASE_PATH=/<repo>/` and publishes `dist`. Live hub face is also copied under `ihelpmaybe.github.io/hex-watch/`.
+Push to `main` (or `master`). The workflow in `.github/workflows/pages.yml` builds with `BASE_PATH=/HEX-watch/` and publishes `dist`. The hub mirror also serves the same face from `ihelpmaybe.github.io/hex-watch/` (repo folder name is `HEX-watch`; public URL path is `hex-watch`).
 
 ## Help (in the app)
 
@@ -42,6 +44,10 @@ Open **Help** in the live UI (`#/help`) for:
 - What each screen does (Overview · Mining · Chart · Addresses)
 - FAQ (watch-only, localStorage, RPC flakes, demo data, phone use)
 - Contract breakdown with explorer links (HEX · HSIM · Hedron · Communis)
+
+## Teach
+
+Course kit under [`teach/`](./teach/COURSE.md) — slides, speech, teach-others, Google Slides path.
 
 ## Stack
 
@@ -55,6 +61,10 @@ Open **Help** in the live UI (`#/help`) for:
 - Network calls send only the public addresses you choose to public RPC endpoints
 - No Google/Meta analytics SDK. Optional anonymous session visit count via the ihelpmaybe hub pixel (dedicated visits sheet only).
 
+## Security
+
+See [`SECURITY.md`](./SECURITY.md).
+
 ## License
 
-MIT — see `LICENSE`. Put your name in the copyright line before publishing.
+MIT — see `LICENSE`.
