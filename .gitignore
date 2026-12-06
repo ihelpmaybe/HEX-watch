@@ -21,4 +21,5 @@ coverage/
 tsconfig.tsbuildinfo
 _split-app.mjs
 _wire-views.mjs
+_phone-cold/
 

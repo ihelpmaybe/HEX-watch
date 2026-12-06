@@ -9,10 +9,10 @@
     { "role": "hub", "url": "https://ihelpmaybe.github.io/hex-watch/" }
   ],
   "health_url": null,
-  "dependabot": true,
+  "dependabot": false,
   "package_dirs": ["/"],
   "footer": true,
   "analytics": true,
   "sealed": false,
-  "notes": "Watch-only static Pages face. No wallet, no always-on server, no health endpoint. Do not Install/Add to Home Screen — normal web page only."
+  "notes": "Watch-only static Pages face. No wallet, no always-on server, no health endpoint. Do not Install/Add to Home Screen. Dep updates: Renovate (renovate.json) owns non-major pins — Dependabot version updates removed on purpose."
 }
