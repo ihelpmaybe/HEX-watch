@@ -1,0 +1,33 @@
+# Vault Dependabot template — weekly npm + actions, grouped, PR caps.
+# Copy to <repo>/.github/dependabot.yml (exact pins / no automerge — review every PR).
+# CVE surface: Dependabot security updates. Renovate template keeps vuln alerts off.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    groups:
+      production-minor:
+        dependency-type: production
+        update-types:
+          - "minor"
+          - "patch"
+      development:
+        dependency-type: development
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies

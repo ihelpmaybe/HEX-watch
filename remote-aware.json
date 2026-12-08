@@ -6,11 +6,16 @@
   "public": true,
   "repo": "https://github.com/ihelpmaybe/HEX-watch",
   "faces": [
-    { "role": "hub", "url": "https://ihelpmaybe.github.io/hex-watch/" }
+    {
+      "role": "hub",
+      "url": "https://ihelpmaybe.github.io/hex-watch/"
+    }
   ],
   "health_url": null,
-  "dependabot": false,
-  "package_dirs": ["/"],
+  "dependabot": true,
+  "package_dirs": [
+    "/"
+  ],
   "footer": true,
   "analytics": true,
   "sealed": false,
