@@ -120,7 +120,7 @@ export function App() {
         <div className="brand-block">
           <button type="button" className="brand" onClick={() => go('overview')}>
             <BrandLogo className="brand-logo" />
-            <span className="brand-title">HEX Watch</span>
+            <h1 className="brand-title">HEX Watch</h1>
           </button>
           <ThinkingEyebrow
             text={`${watchlistHasDemos(watchlist) ? 'Demo data · ' : ''}${chainMeta.label}${loading ? ' · reading…' : cacheSavedAt ? ' · local cache' : ''}`}
